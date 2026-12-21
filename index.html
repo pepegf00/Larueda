@@ -1,0 +1,961 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>La Rueda — JGF</title>
+  <style>
+    :root {
+      --bg: #eef4f3;
+      --card: #ffffff;
+      --teal: #0f766e;
+      --teal-dark: #115e59;
+      --teal-soft: #d9fbf3;
+      --teal-border: #14b8a6;
+      --line: #dbe5e3;
+      --text: #0f172a;
+      --muted: #5b6b68;
+      --danger: #dc2626;
+      --warn-bg: #fef3c7;
+      --warn-text: #92400e;
+      --warn-line: #f59e0b;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      padding: 0 0 88px;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.4;
+    }
+    .app { max-width: 520px; margin: 0 auto; }
+
+    /* Cabecera superior verde */
+    .hero {
+      background: linear-gradient(135deg, #0f766e 0%, #115e59 100%);
+      color: #fff;
+      padding: 18px 16px 20px;
+      border-bottom-left-radius: 26px;
+      border-bottom-right-radius: 26px;
+      box-shadow: 0 8px 20px rgba(15, 118, 110, 0.18);
+    }
+    .hero-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .jgf-badge {
+      width: 50px;
+      height: 50px;
+      border-radius: 999px;
+      background: radial-gradient(circle at 30% 25%, #2dd4bf, #0f766e 60%, #0b4a45);
+      border: 2px solid #99f6e4;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    }
+    .jgf-badge span {
+      font-weight: 800;
+      font-size: 0.95rem;
+      letter-spacing: 0.04em;
+      color: #fff;
+    }
+    .hero h1 { margin: 0; font-size: 1.3rem; line-height: 1.1; }
+    .hero-sub { font-size: 0.82rem; color: #ccfbf1; margin-top: 2px; }
+    .wa-btn {
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      color: #fff;
+      border-radius: 12px;
+      padding: 8px 12px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      min-width: 82px;
+    }
+    .hero-pill {
+      display: inline-block;
+      margin-top: 12px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.22);
+      font-size: 0.78rem;
+      color: #e6fffa;
+    }
+
+    /* Contenedor y tarjetas */
+    .content { padding: 14px 12px 0; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 15px;
+      margin-bottom: 12px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+    .card h2 { margin: 0 0 4px; font-size: 1.05rem; }
+    .muted { color: var(--muted); font-size: 0.85rem; margin: 0 0 10px; }
+
+    /* Chips / botones de selección */
+    .chip-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+    .chip {
+      border: 1.5px solid var(--line);
+      background: #f8fafc;
+      color: var(--text);
+      padding: 8px 13px;
+      border-radius: 12px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .chip.active {
+      background: var(--teal-soft);
+      border-color: var(--teal-border);
+      color: var(--teal-dark);
+    }
+    .chip.driver-active {
+      background: var(--teal);
+      border-color: var(--teal);
+      color: #fff;
+    }
+
+    /* Caja de sugerencia */
+    .suggestion-box {
+      background: var(--teal-soft);
+      border: 1.5px solid #99f6e4;
+      border-radius: 14px;
+      padding: 12px;
+    }
+    .suggestion-tag {
+      display: inline-block;
+      background: var(--teal);
+      color: #fff;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      letter-spacing: 0.04em;
+      margin-bottom: 6px;
+    }
+    .suggestion-title { font-size: 1.15rem; font-weight: 800; color: var(--teal-dark); margin: 0 0 2px; }
+    .suggestion-desc { font-size: 0.84rem; color: #115e59; margin: 0; }
+
+    /* Pasos del formulario */
+    .step-label { font-size: 0.88rem; font-weight: 700; margin: 12px 0 7px; display: block; }
+    .seg-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 8px; }
+    .seg-btn {
+      border: 1.5px solid var(--line);
+      background: #f8fafc;
+      color: var(--text);
+      border-radius: 12px;
+      padding: 8px 6px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .seg-btn.active {
+      background: var(--teal-soft);
+      border-color: var(--teal-border);
+      color: var(--teal-dark);
+    }
+    input[type="date"], input[type="text"], select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1.5px solid var(--line);
+      background: #fff;
+      color: var(--text);
+      font-size: 0.94rem;
+    }
+    textarea {
+      min-height: 120px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.78rem;
+    }
+    .primary-btn {
+      width: 100%;
+      margin-top: 12px;
+      padding: 12px;
+      border: none;
+      border-radius: 13px;
+      background: var(--teal);
+      color: #fff;
+      font-size: 0.96rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .secondary-btn {
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1.5px solid var(--line);
+      background: #f8fafc;
+      color: var(--text);
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .warn-btn {
+      background: var(--warn-bg);
+      color: var(--warn-text);
+      border: 1px solid var(--warn-line);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 0.83rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .danger-btn {
+      background: #fee2e2;
+      color: var(--danger);
+      border: 1px solid #fca5a5;
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Saldos y resumen */
+    .pills-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; margin-bottom: 10px; }
+    .mini-card {
+      background: #f4faf9;
+      border: 1px solid #cceae5;
+      border-radius: 12px;
+      padding: 9px 10px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--teal-dark);
+    }
+
+    /* Historial */
+    .tabs-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 10px; }
+    .tab-btn {
+      padding: 9px;
+      border-radius: 10px;
+      border: 1.5px solid var(--line);
+      background: #f8fafc;
+      font-weight: 700;
+      font-size: 0.84rem;
+      cursor: pointer;
+      color: var(--muted);
+    }
+    .tab-btn.active {
+      background: var(--teal);
+      border-color: var(--teal);
+      color: #fff;
+    }
+    .filter-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+    .trip-item {
+      border: 1px solid var(--line);
+      background: #f8fafc;
+      border-radius: 12px;
+      padding: 10px;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .trip-item.settled { opacity: 0.6; }
+    .trip-meta { font-size: 0.8rem; color: var(--muted); }
+    .trip-actions { display: flex; gap: 6px; }
+    .small-btn { padding: 5px 9px; font-size: 0.78rem; border-radius: 8px; }
+
+    /* Barra inferior fija */
+    .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: #fff;
+      border-top: 1px solid var(--line);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+      z-index: 20;
+    }
+    .nav-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 6px 4px;
+      border-radius: 12px;
+      cursor: pointer;
+    }
+    .nav-btn.active {
+      background: var(--teal-soft);
+      color: var(--teal-dark);
+    }
+    .nav-icon { font-size: 1.15rem; line-height: 1; }
+
+    .toast {
+      position: fixed;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f172a;
+      color: #fff;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      z-index: 50;
+      display: none;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.25);
+    }
+    .hidden { display: none !important; }
+    .toolbar-wrap { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .toolbar-wrap > * { flex: 1 1 140px; }
+    .inline-add { display: flex; gap: 8px; margin-bottom: 10px; }
+    .inline-add input { flex: 1; }
+  </style>
+</head>
+<body>
+  <div id="toast" class="toast"></div>
+
+  <div class="app">
+    <header class="hero">
+      <div class="hero-top">
+        <div class="brand">
+          <div class="jgf-badge"><span>JGF</span></div>
+          <div>
+            <h1>La Rueda</h1>
+            <div class="hero-sub" id="heroSub">3 compañeros · Cálculo bilateral</div>
+          </div>
+        </div>
+        <button id="waBtn" type="button" class="wa-btn">
+          <span>💬</span>
+          <span>WhatsApp</span>
+        </button>
+      </div>
+      <div class="hero-pill" id="heroPill">14 trayectos (14 pendientes) · Pepe, Mara, Ana</div>
+    </header>
+
+    <main class="content">
+      <!-- VISTA 1: REGISTRAR -->
+      <section id="view-registrar">
+        <div class="card">
+          <h2>¿A quién le toca conducir hoy?</h2>
+          <p class="muted">Marca quiénes vais hoy y calcula al instante según vuestros saldos directos.</p>
+          <div class="chip-row" id="todayAttendees"></div>
+          <div class="suggestion-box" id="suggestionBox">
+            <span class="suggestion-tag">SUGERENCIA PARA HOY</span>
+            <p class="suggestion-title" id="suggestionTitle">Calculando...</p>
+            <p class="suggestion-desc" id="suggestionDesc"></p>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2 id="formHeading">Apuntar viaje realizado</h2>
+          <p class="muted">Registra el trayecto de hoy o de cualquier día anterior.</p>
+          <form id="tripForm">
+            <input type="hidden" id="editId" />
+
+            <span class="step-label">1. Fecha del viaje</span>
+            <div class="seg-3">
+              <button type="button" class="seg-btn active" data-day="0">Hoy</button>
+              <button type="button" class="seg-btn" data-day="-1">Ayer</button>
+              <button type="button" class="seg-btn" data-day="-2">Anteayer</button>
+            </div>
+            <input type="date" id="dateInput" required />
+
+            <span class="step-label">2. Tipo de trayecto</span>
+            <div class="chip-row">
+              <button type="button" class="chip active" id="val1Btn">🔁 Ida y vuelta (1)</button>
+              <button type="button" class="chip" id="val05Btn">➡️ Solo un tramo (0,5)</button>
+            </div>
+
+            <span class="step-label">3. ¿Quién puso el coche (conductor)?</span>
+            <div class="chip-row" id="driverChips"></div>
+
+            <span class="step-label">4. ¿Quiénes fueron en el coche? (incluido conductor)</span>
+            <div class="chip-row" id="passengerChips"></div>
+
+            <button type="submit" class="primary-btn" id="saveTripBtn">Guardar viaje</button>
+            <button type="button" class="secondary-btn hidden" id="cancelEditBtn" style="width:100%;margin-top:8px;">Cancelar edición</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- VISTA 2: SALDOS -->
+      <section id="view-saldos" class="hidden">
+        <div class="card">
+          <h2>Saldos y deudas (no liquidados)</h2>
+          <p class="muted">Resumen bilateral directo entre compañeros.</p>
+          <div class="pills-grid" id="balancesGrid"></div>
+          <button type="button" class="warn-btn" id="settleAllBtn">⚠️ Liquidar todos los pendientes</button>
+        </div>
+        <div class="card">
+          <h2>Quién conduce (resumen)</h2>
+          <div class="pills-grid" id="driversGrid"></div>
+        </div>
+      </section>
+
+      <!-- VISTA 3: HISTORIAL -->
+      <section id="view-historial" class="hidden">
+        <div class="card">
+          <div class="tabs-2">
+            <button type="button" class="tab-btn active" id="tabTrips">Historial (<span id="tripsCount">0</span>)</button>
+            <button type="button" class="tab-btn" id="tabTrash">Papelera (<span id="trashCount">0</span>)</button>
+          </div>
+          <div class="filter-row">
+            <select id="filterDriver"></select>
+            <select id="filterStatus">
+              <option value="all">Todos</option>
+              <option value="pending">Pendientes</option>
+              <option value="settled">Liquidados</option>
+            </select>
+          </div>
+          <div id="tripsList"></div>
+          <div id="trashList" class="hidden"></div>
+          <div class="toolbar-wrap" id="trashActions" style="display:none;">
+            <button type="button" class="danger-btn" id="emptyTrashBtn">Vaciar papelera</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- VISTA 4: GRUPO / JSON -->
+      <section id="view-grupo" class="hidden">
+        <div class="card">
+          <h2>Miembros del grupo</h2>
+          <div class="inline-add">
+            <input type="text" id="newMemberInput" placeholder="Añadir compañero (ej. Luis)" />
+            <button type="button" class="secondary-btn" id="addMemberBtn">Añadir</button>
+          </div>
+          <div class="chip-row" id="membersList"></div>
+        </div>
+
+        <div class="card">
+          <h2>Respaldo y fusión JSON</h2>
+          <p class="muted">Pega un JSON nuevo con sus llaves <code>{ }</code> para fusionarlo sin perder la v1 (14 trayectos).</p>
+          <textarea id="jsonEditor"></textarea>
+          <div class="toolbar-wrap">
+            <button type="button" class="secondary-btn" id="mergeJsonBtn">Fusionar JSON pegado</button>
+            <button type="button" class="secondary-btn" id="replaceJsonBtn">Reemplazar todo</button>
+            <button type="button" class="secondary-btn" id="copyJsonBtn">Copiar JSON</button>
+            <button type="button" class="secondary-btn" id="exportJsonBtn">Exportar archivo</button>
+            <label class="secondary-btn" style="text-align:center;cursor:pointer;">
+              Importar archivo
+              <input type="file" id="importJsonFile" accept=".json,application/json" class="hidden" />
+            </label>
+            <button type="button" class="warn-btn" id="restoreV1Btn">Restaurar v1 (14 viajes)</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <nav class="bottom-nav" aria-label="Navegación principal">
+    <button type="button" class="nav-btn active" data-view="registrar">
+      <span class="nav-icon">➕</span>
+      <span>Registrar</span>
+    </button>
+    <button type="button" class="nav-btn" data-view="saldos">
+      <span class="nav-icon">⚖️</span>
+      <span>Saldos</span>
+    </button>
+    <button type="button" class="nav-btn" data-view="historial">
+      <span class="nav-icon">📅</span>
+      <span>Historial</span>
+    </button>
+    <button type="button" class="nav-btn" data-view="grupo">
+      <span class="nav-icon">👥</span>
+      <span>Grupo</span>
+    </button>
+  </nav>
+
+  <script>
+    const STORAGE_KEY = "la_rueda_data_v7";
+    const INITIAL_DATA = {
+      "members": ["Pepe", "Mara", "Ana"],
+      "trips": [
+        { "id": 1797506011176.4, "dateIso": "2026-12-17", "driver": "Ana", "passengers": ["Pepe"], "value": 1, "settled": false },
+        { "id": 1797505993982.9348, "dateIso": "2026-12-16", "driver": "Ana", "passengers": ["Mara"], "value": 1, "settled": false },
+        { "id": 1797505983234.0332, "dateIso": "2026-12-15", "driver": "Mara", "passengers": ["Ana", "Pepe"], "value": 1, "settled": false },
+        { "id": 1797505956038.141, "dateIso": "2026-12-14", "driver": "Pepe", "passengers": ["Ana"], "value": 1, "settled": false },
+        { "id": 1797505943760.5964, "dateIso": "2026-12-02", "driver": "Ana", "passengers": ["Mara"], "value": 1, "settled": false },
+        { "id": 1797505929503.719, "dateIso": "2026-12-01", "driver": "Pepe", "passengers": ["Ana"], "value": 1, "settled": false },
+        { "id": 1797505913200.5183, "dateIso": "2026-11-30", "driver": "Mara", "passengers": ["Pepe", "Ana"], "value": 1, "settled": false },
+        { "id": 1797505901569.9495, "dateIso": "2026-11-27", "driver": "Ana", "passengers": ["Pepe"], "value": 1, "settled": false },
+        { "id": 1797505890799.935, "dateIso": "2026-11-26", "driver": "Pepe", "passengers": ["Ana"], "value": 1, "settled": false },
+        { "id": 1797505853730.5898, "dateIso": "2026-11-25", "driver": "Ana", "passengers": ["Pepe"], "value": 1, "settled": false },
+        { "id": 1797505836890.5442, "dateIso": "2026-11-24", "driver": "Ana", "passengers": ["Mara"], "value": 1, "settled": false },
+        { "id": 1797505823200.7563, "dateIso": "2026-11-23", "driver": "Mara", "passengers": ["Ana"], "value": 1, "settled": false },
+        { "id": 1797505807597.4841, "dateIso": "2026-11-20", "driver": "Ana", "passengers": ["Mara"], "value": 1, "settled": false },
+        { "id": 1797505779245.468, "dateIso": "2026-11-19", "driver": "Pepe", "passengers": ["Mara"], "value": 1, "settled": false }
+      ],
+      "trash": []
+    };
+
+    let data = loadData();
+    let todayAttendees = new Set(data.members);
+    let selectedValue = 1;
+    let selectedDriver = data.members[0] || "Pepe";
+    let selectedPassengers = new Set(data.members);
+
+    function clone(o) { return JSON.parse(JSON.stringify(o)); }
+
+    function loadData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("la_rueda_data_v6") || localStorage.getItem("la_rueda_data_v5");
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed.trips) && Array.isArray(parsed.members)) {
+            parsed.trash ||= [];
+            return parsed;
+          }
+        }
+      } catch (_) {}
+      return clone(INITIAL_DATA);
+    }
+
+    function saveData(msg = "", syncJson = true) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      render(syncJson);
+      if (msg) toast(msg);
+    }
+
+    function toast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.style.display = "block";
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => { el.style.display = "none"; }, 2800);
+    }
+
+    function isoOffset(days) {
+      const d = new Date();
+      d.setDate(d.getDate() + days);
+      return d.toISOString().slice(0, 10);
+    }
+
+    function computeDebtMatrix() {
+      const m = {};
+      for (const a of data.members) {
+        m[a] = {};
+        for (const b of data.members) m[a][b] = 0;
+      }
+      for (const t of data.trips) {
+        if (t.settled) continue;
+        const val = Number(t.value ?? 1);
+        for (const p of (t.passengers || [])) {
+          if (p === t.driver) continue;
+          m[p] ||= {};
+          m[t.driver] ||= {};
+          m[p][t.driver] = (m[p][t.driver] || 0) + val;
+        }
+      }
+      return m;
+    }
+
+    function computePairs() {
+      const m = computeDebtMatrix();
+      const pairs = [];
+      for (let i = 0; i < data.members.length; i++) {
+        for (let j = i + 1; j < data.members.length; j++) {
+          const a = data.members[i], b = data.members[j];
+          const diff = (m[a]?.[b] || 0) - (m[b]?.[a] || 0);
+          if (diff > 0) pairs.push({ from: a, to: b, amount: +diff.toFixed(2) });
+          else if (diff < 0) pairs.push({ from: b, to: a, amount: +Math.abs(diff).toFixed(2) });
+        }
+      }
+      return pairs;
+    }
+
+    function computeSuggestion() {
+      const group = data.members.filter(x => todayAttendees.has(x));
+      if (group.length < 2) {
+        return { title: "Selecciona al menos 2", desc: "Marca quiénes vais hoy en el coche." };
+      }
+      const m = computeDebtMatrix();
+      const scored = group.map(person => {
+        let owes = 0;
+        for (const other of group) {
+          if (other === person) continue;
+          owes += (m[person]?.[other] || 0) - (m[other]?.[person] || 0);
+        }
+        return { person, owes: +owes.toFixed(2) };
+      }).sort((a, b) => b.owes - a.owes);
+      const top = scored[0];
+      if (top.owes > 0) {
+        return {
+          title: `Le toca a ${top.person}`,
+          desc: `Debe ${top.owes} viaje(s) en total a los compañeros que vais hoy.`
+        };
+      }
+      return {
+        title: `Le toca a ${top.person}`,
+        desc: "Estáis empatados en saldo neto con el grupo de hoy."
+      };
+    }
+
+    function computeDriverCounts() {
+      const c = {};
+      for (const m of data.members) c[m] = { total: 0, pending: 0 };
+      for (const t of data.trips) {
+        c[t.driver] ||= { total: 0, pending: 0 };
+        c[t.driver].total++;
+        if (!t.settled) c[t.driver].pending++;
+      }
+      return c;
+    }
+
+    function render(syncJson = true) {
+      const pending = data.trips.filter(t => !t.settled).length;
+      document.getElementById("heroSub").textContent = `${data.members.length} compañeros · Cálculo bilateral`;
+      document.getElementById("heroPill").textContent = `${data.trips.length} trayectos (${pending} pendientes) · ${data.members.join(", ")}`;
+
+      // Sugerencia de hoy
+      document.getElementById("todayAttendees").innerHTML = data.members.map(m =>
+        `<button type="button" class="chip ${todayAttendees.has(m) ? "active" : ""}" onclick="toggleToday('${m}')">${todayAttendees.has(m) ? "✓ " : ""}${m}</button>`
+      ).join("");
+      const sug = computeSuggestion();
+      document.getElementById("suggestionTitle").textContent = sug.title;
+      document.getElementById("suggestionDesc").textContent = sug.desc;
+
+      // Formulario: conductor y pasajeros
+      document.getElementById("driverChips").innerHTML = data.members.map(m =>
+        `<button type="button" class="chip ${selectedDriver === m ? "driver-active" : ""}" onclick="setDriver('${m}')">🚗 ${m}</button>`
+      ).join("");
+      document.getElementById("passengerChips").innerHTML = data.members.map(m => {
+        const isD = m === selectedDriver;
+        const on = isD || selectedPassengers.has(m);
+        return `<button type="button" class="chip ${on ? "active" : ""}" onclick="togglePassenger('${m}')">${on ? "✓ " : ""}${m}${isD ? " (cond.)" : ""}</button>`;
+      }).join("");
+
+      // Saldos
+      const pairs = computePairs();
+      document.getElementById("balancesGrid").innerHTML = pairs.length
+        ? pairs.map(p => `<div class="mini-card"><strong>${p.from}</strong> debe <strong>${p.amount}</strong> a <strong>${p.to}</strong></div>`).join("")
+        : `<div class="mini-card">Todo al día (saldo 0)</div>`;
+
+      const counts = computeDriverCounts();
+      document.getElementById("driversGrid").innerHTML = Object.entries(counts)
+        .map(([n, c]) => `<div class="mini-card">${n} (${c.total} viajes)</div>`).join("");
+
+      // Filtros e historial
+      const fSel = document.getElementById("filterDriver");
+      const prevF = fSel.value || "all";
+      fSel.innerHTML = `<option value="all">Todos los conductores</option>` + data.members.map(m => `<option value="${m}">${m}</option>`).join("");
+      fSel.value = [...fSel.options].some(o => o.value === prevF) ? prevF : "all";
+
+      const fDriver = fSel.value;
+      const fStatus = document.getElementById("filterStatus").value;
+      const filtered = [...data.trips]
+        .filter(t => fDriver === "all" || t.driver === fDriver)
+        .filter(t => fStatus === "all" || (fStatus === "pending" ? !t.settled : t.settled))
+        .sort((a, b) => (b.dateIso || "").localeCompare(a.dateIso || "") || b.id - a.id);
+
+      document.getElementById("tripsCount").textContent = data.trips.length;
+      document.getElementById("trashCount").textContent = data.trash.length;
+
+      document.getElementById("tripsList").innerHTML = filtered.length
+        ? filtered.map(t => `
+          <div class="trip-item ${t.settled ? "settled" : ""}">
+            <div>
+              <div><strong>${t.dateIso}</strong> · 🚗 ${t.driver}</div>
+              <div class="trip-meta">Pasajeros: ${(t.passengers || []).join(", ") || "—"} · Valor: ${t.value ?? 1} · ${t.settled ? "Liquidado" : "Pendiente"}</div>
+            </div>
+            <div class="trip-actions">
+              <button type="button" class="secondary-btn small-btn" onclick="editTrip(${t.id})">Editar</button>
+              <button type="button" class="secondary-btn small-btn" onclick="toggleSettled(${t.id})">${t.settled ? "Reabrir" : "Liquidar"}</button>
+              <button type="button" class="danger-btn small-btn" onclick="trashTrip(${t.id})">Borrar</button>
+            </div>
+          </div>
+        `).join("")
+        : `<p class="muted">No hay trayectos con este filtro.</p>`;
+
+      document.getElementById("trashList").innerHTML = data.trash.length
+        ? data.trash.map(t => `
+          <div class="trip-item">
+            <div>
+              <div><strong>${t.dateIso}</strong> · 🚗 ${t.driver}</div>
+              <div class="trip-meta">Pasajeros: ${(t.passengers || []).join(", ") || "—"} · Valor: ${t.value ?? 1}</div>
+            </div>
+            <button type="button" class="secondary-btn small-btn" onclick="restoreTrip(${t.id})">Restaurar</button>
+          </div>
+        `).join("")
+        : `<p class="muted">Papelera vacía.</p>`;
+
+      // Miembros
+      document.getElementById("membersList").innerHTML = data.members.map(m => `<span class="chip active">👤 ${m}</span>`).join("");
+
+      if (syncJson) {
+        document.getElementById("jsonEditor").value = JSON.stringify(data, null, 2);
+      }
+    }
+
+    function switchView(name) {
+      ["registrar", "saldos", "historial", "grupo"].forEach(v => {
+        document.getElementById(`view-${v}`).classList.toggle("hidden", v !== name);
+      });
+      document.querySelectorAll(".nav-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.view === name);
+      });
+    }
+
+    window.toggleToday = (m) => {
+      if (todayAttendees.has(m)) todayAttendees.delete(m);
+      else todayAttendees.add(m);
+      render(false);
+    };
+
+    window.setDriver = (m) => {
+      selectedDriver = m;
+      selectedPassengers.add(m);
+      render(false);
+    };
+
+    window.togglePassenger = (m) => {
+      if (m === selectedDriver) return;
+      if (selectedPassengers.has(m)) selectedPassengers.delete(m);
+      else selectedPassengers.add(m);
+      render(false);
+    };
+
+    window.editTrip = (id) => {
+      const t = data.trips.find(x => x.id === id);
+      if (!t) return;
+      document.getElementById("editId").value = String(t.id);
+      document.getElementById("formHeading").textContent = "Editar viaje";
+      document.getElementById("saveTripBtn").textContent = "Guardar cambios";
+      document.getElementById("cancelEditBtn").classList.remove("hidden");
+      document.getElementById("dateInput").value = t.dateIso;
+      selectedDriver = t.driver;
+      selectedValue = Number(t.value ?? 1);
+      selectedPassengers = new Set([t.driver, ...(t.passengers || [])]);
+      document.getElementById("val1Btn").classList.toggle("active", selectedValue === 1);
+      document.getElementById("val05Btn").classList.toggle("active", selectedValue !== 1);
+      switchView("registrar");
+      render(false);
+    };
+
+    window.toggleSettled = (id) => {
+      const t = data.trips.find(x => x.id === id);
+      if (!t) return;
+      t.settled = !t.settled;
+      saveData("Estado actualizado");
+    };
+
+    window.trashTrip = (id) => {
+      const i = data.trips.findIndex(x => x.id === id);
+      if (i === -1) return;
+      data.trash.unshift(data.trips.splice(i, 1)[0]);
+      saveData("Movido a la papelera");
+    };
+
+    window.restoreTrip = (id) => {
+      const i = data.trash.findIndex(x => x.id === id);
+      if (i === -1) return;
+      data.trips.push(data.trash.splice(i, 1)[0]);
+      saveData("Viaje restaurado");
+    };
+
+    function resetForm() {
+      document.getElementById("editId").value = "";
+      document.getElementById("formHeading").textContent = "Apuntar viaje realizado";
+      document.getElementById("saveTripBtn").textContent = "Guardar viaje";
+      document.getElementById("cancelEditBtn").classList.add("hidden");
+      document.getElementById("dateInput").value = isoOffset(0);
+      selectedValue = 1;
+      document.getElementById("val1Btn").classList.add("active");
+      document.getElementById("val05Btn").classList.remove("active");
+      selectedPassengers = new Set(data.members);
+    }
+
+    function mergeIncoming(incoming) {
+      const ids = new Set(data.trips.map(t => String(t.id)));
+      const tIds = new Set(data.trash.map(t => String(t.id)));
+      let added = 0;
+      if (Array.isArray(incoming.members)) {
+        for (const m of incoming.members) if (m && !data.members.includes(m)) data.members.push(m);
+      }
+      if (Array.isArray(incoming.trips)) {
+        for (const t of incoming.trips) {
+          if (!ids.has(String(t.id)) && !tIds.has(String(t.id))) {
+            data.trips.push(t);
+            ids.add(String(t.id));
+            added++;
+          }
+        }
+      }
+      return added;
+    }
+
+    // Eventos UI
+    document.querySelectorAll(".nav-btn").forEach(b => b.addEventListener("click", () => switchView(b.dataset.view)));
+    document.querySelectorAll("[data-day]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("[data-day]").forEach(x => x.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById("dateInput").value = isoOffset(Number(btn.dataset.day));
+      });
+    });
+    document.getElementById("val1Btn").addEventListener("click", () => {
+      selectedValue = 1;
+      document.getElementById("val1Btn").classList.add("active");
+      document.getElementById("val05Btn").classList.remove("active");
+    });
+    document.getElementById("val05Btn").addEventListener("click", () => {
+      selectedValue = 0.5;
+      document.getElementById("val05Btn").classList.add("active");
+      document.getElementById("val1Btn").classList.remove("active");
+    });
+    document.getElementById("cancelEditBtn").addEventListener("click", () => { resetForm(); render(false); });
+
+    document.getElementById("tripForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const dateIso = document.getElementById("dateInput").value;
+      const passengers = data.members.filter(m => m !== selectedDriver && selectedPassengers.has(m));
+      if (!dateIso || !passengers.length) return toast("Marca al menos 1 pasajero");
+      const editId = document.getElementById("editId").value;
+      if (editId) {
+        const t = data.trips.find(x => String(x.id) === editId);
+        if (t) Object.assign(t, { dateIso, driver: selectedDriver, passengers, value: selectedValue });
+        resetForm();
+        saveData("Viaje actualizado");
+      } else {
+        data.trips.push({
+          id: Date.now() + Math.random(),
+          dateIso,
+          driver: selectedDriver,
+          passengers,
+          value: selectedValue,
+          settled: false
+        });
+        resetForm();
+        saveData("Viaje guardado");
+      }
+    });
+
+    document.getElementById("settleAllBtn").addEventListener("click", () => {
+      if (!confirm("¿Liquidar todos los trayectos pendientes?")) return;
+      data.trips.forEach(t => { t.settled = true; });
+      saveData("Todo liquidado");
+    });
+
+    document.getElementById("filterDriver").addEventListener("change", () => render(false));
+    document.getElementById("filterStatus").addEventListener("change", () => render(false));
+    document.getElementById("tabTrips").addEventListener("click", () => {
+      document.getElementById("tabTrips").classList.add("active");
+      document.getElementById("tabTrash").classList.remove("active");
+      document.getElementById("tripsList").classList.remove("hidden");
+      document.getElementById("trashList").classList.add("hidden");
+      document.getElementById("trashActions").style.display = "none";
+    });
+    document.getElementById("tabTrash").addEventListener("click", () => {
+      document.getElementById("tabTrash").classList.add("active");
+      document.getElementById("tabTrips").classList.remove("active");
+      document.getElementById("trashList").classList.remove("hidden");
+      document.getElementById("tripsList").classList.add("hidden");
+      document.getElementById("trashActions").style.display = "flex";
+    });
+    document.getElementById("emptyTrashBtn").addEventListener("click", () => {
+      if (!confirm("¿Vaciar la papelera definitivamente?")) return;
+      data.trash = [];
+      saveData("Papelera vaciada");
+    });
+
+    document.getElementById("addMemberBtn").addEventListener("click", () => {
+      const inp = document.getElementById("newMemberInput");
+      const name = inp.value.trim();
+      if (!name) return;
+      if (!data.members.includes(name)) {
+        data.members.push(name);
+        todayAttendees.add(name);
+        selectedPassengers.add(name);
+      }
+      inp.value = "";
+      saveData("Miembro añadido");
+    });
+
+    document.getElementById("mergeJsonBtn").addEventListener("click", () => {
+      try {
+        const parsed = JSON.parse(document.getElementById("jsonEditor").value);
+        if (!Array.isArray(parsed.trips)) throw new Error("Falta trips");
+        const added = mergeIncoming(parsed);
+        saveData(`Fusionado: ${added} nuevo(s)`);
+      } catch (err) { toast("JSON no válido"); }
+    });
+
+    document.getElementById("replaceJsonBtn").addEventListener("click", () => {
+      try {
+        const parsed = JSON.parse(document.getElementById("jsonEditor").value);
+        if (!Array.isArray(parsed.trips)) throw new Error("Falta trips");
+        data = { members: parsed.members || ["Pepe", "Mara", "Ana"], trips: parsed.trips, trash: parsed.trash || [] };
+        todayAttendees = new Set(data.members);
+        selectedPassengers = new Set(data.members);
+        saveData("Datos reemplazados");
+      } catch (err) { toast("JSON no válido"); }
+    });
+
+    document.getElementById("copyJsonBtn").addEventListener("click", async () => {
+      try { await navigator.clipboard.writeText(JSON.stringify(data, null, 2)); toast("JSON copiado"); }
+      catch (_) { toast("No se pudo copiar"); }
+    });
+
+    document.getElementById("exportJsonBtn").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `la-rueda-${isoOffset(0)}.json`;
+      a.click();
+      toast("JSON exportado");
+    });
+
+    document.getElementById("importJsonFile").addEventListener("change", async (e) => {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      try {
+        const parsed = JSON.parse(await f.text());
+        const added = mergeIncoming(parsed);
+        saveData(`Importado (${added} nuevo(s))`);
+      } catch (_) { toast("Error al importar"); }
+      e.target.value = "";
+    });
+
+    document.getElementById("restoreV1Btn").addEventListener("click", () => {
+      data = clone(INITIAL_DATA);
+      todayAttendees = new Set(data.members);
+      selectedPassengers = new Set(data.members);
+      resetForm();
+      saveData("v1 restaurada (14 viajes)");
+    });
+
+    document.getElementById("waBtn").addEventListener("click", async () => {
+      const pairs = computePairs();
+      const text = [
+        "🚗 La Rueda (JGF) — Saldos",
+        ...(pairs.length ? pairs.map(p => `• ${p.from} debe ${p.amount} a ${p.to}`) : ["• Todo al día"]),
+        "",
+        "Últimos viajes:",
+        ...[...data.trips].sort((a, b) => (b.dateIso || "").localeCompare(a.dateIso || "")).slice(0, 5)
+          .map(t => `• ${t.dateIso}: ${t.driver} (${(t.passengers || []).join(", ")})`)
+      ].join("\n");
+      try { await navigator.clipboard.writeText(text); toast("Resumen WhatsApp copiado"); }
+      catch (_) { toast("No se pudo copiar"); }
+    });
+
+    resetForm();
+    render();
+  </script>
+</body>
+</html>
