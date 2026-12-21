@@ -6,862 +6,643 @@
   <title>La Rueda · JGF</title>
   <style>
     :root {
-      --teal-dark: #0f4c5c;
-      --teal: #1b6b78;
-      --teal-light: #e6f2f4;
-      --bg: #f4f7f8;
+      --g-dark: #0f5c4c;
+      --g-mid: #1c7c68;
+      --g-soft: #e6f3ee;
+      --g-border: #b8dacd;
+      --bg: #eef2f0;
       --card: #ffffff;
-      --text: #1c2b30;
-      --muted: #5c7077;
-      --border: #d5e0e3;
-      --danger: #c0392b;
-      --danger-bg: #fdecea;
-      --radius: 14px;
-      --shadow: 0 2px 10px rgba(15, 76, 92, 0.08);
+      --text: #1b2a26;
+      --muted: #566b64;
+      --danger: #b5332a;
+      --radius: 16px;
     }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding-bottom: 84px; }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
-    body { background: var(--bg); color: var(--text); padding-bottom: 40px; min-height: 100vh; }
-
-    header {
-      background: linear-gradient(135deg, var(--teal-dark), var(--teal));
+    .topbar {
+      background: linear-gradient(135deg, var(--g-dark), var(--g-mid));
       color: #fff;
-      padding: 16px 16px 14px;
-      text-align: center;
-      box-shadow: 0 3px 12px rgba(15, 76, 92, 0.2);
+      padding: 14px 16px 12px;
       position: sticky;
       top: 0;
-      z-index: 100;
+      z-index: 50;
+      box-shadow: 0 4px 14px rgba(15, 92, 76, 0.22);
+    }
+    .topbar-main { max-width: 720px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .jgf-logo-wrapper { width: 48px; height: 48px; flex-shrink: 0; display: grid; place-items: center; }
+    .jgf-logo-wrapper svg { width: 100%; height: 100%; }
+    .brand h1 { font-size: 1.35rem; font-weight: 800; line-height: 1.1; }
+    .brand-sub { font-size: 0.85rem; opacity: 0.92; margin-top: 2px; }
+    .wa-top-btn {
+      background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.45);
+      color: #fff; padding: 8px 14px; border-radius: 12px; font-weight: 700; font-size: 0.9rem; cursor: pointer; white-space: nowrap;
+    }
+    .summary-pill {
+      max-width: 720px; margin: 10px auto 0;
+      background: rgba(0,0,0,0.22); border-radius: 10px;
+      padding: 6px 12px; font-size: 0.84rem; font-weight: 600;
+    }
+    .wheels-strip {
+      max-width: 720px; margin: 8px auto 0;
+      display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px;
+    }
+    .wheels-strip::-webkit-scrollbar { display: none; }
+    .w-pill {
+      border: 1px solid rgba(255,255,255,0.4); background: rgba(255,255,255,0.14); color: #fff;
+      padding: 5px 11px; border-radius: 999px; font-size: 0.8rem; font-weight: 700; cursor: pointer; white-space: nowrap;
+    }
+    .w-pill.active { background: #fff; color: var(--g-dark); border-color: #fff; }
+    .w-pill.add { border-style: dashed; background: transparent; }
+
+    .wrap { max-width: 720px; margin: 14px auto 0; padding: 0 12px; }
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    .card {
+      background: var(--card); border: 1px solid #d7e2dd; border-radius: var(--radius);
+      padding: 18px; margin-bottom: 14px; box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+    }
+    .card h2 { font-size: 1.2rem; color: var(--g-dark); margin-bottom: 4px; }
+    .hint { font-size: 0.9rem; color: var(--muted); margin-bottom: 12px; }
+    .step-title { font-size: 0.98rem; font-weight: 700; margin: 14px 0 8px; color: var(--text); }
+
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip {
+      border: 1.5px solid var(--g-border); background: #f4f9f7; color: var(--g-dark);
+      padding: 9px 14px; border-radius: 12px; font-weight: 700; font-size: 0.92rem; cursor: pointer;
+    }
+    .chip.on { background: var(--g-mid); color: #fff; border-color: var(--g-mid); }
+
+    .suggest-box {
+      margin-top: 12px; background: #dceee6; border: 1px solid #9fd0bc; border-radius: 14px;
+      padding: 14px 16px;
+    }
+    .suggest-tag {
+      display: inline-block; background: var(--g-dark); color: #fff; font-size: 0.72rem;
+      font-weight: 800; letter-spacing: 0.6px; padding: 3px 9px; border-radius: 6px; margin-bottom: 6px;
+    }
+    .suggest-who { font-size: 1.25rem; font-weight: 800; color: #0b3d32; }
+    .suggest-desc { font-size: 0.92rem; color: #245348; margin-top: 2px; }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+    input, select {
+      width: 100%; padding: 10px 12px; border: 1.5px solid #c9d8d2; border-radius: 11px;
+      font-size: 0.95rem; background: #fff; color: var(--text);
+    }
+    label { display: block; font-size: 0.82rem; font-weight: 700; color: var(--muted); margin: 10px 0 4px; }
+    .primary-btn {
+      width: 100%; margin-top: 16px; padding: 14px; border: none; border-radius: 13px;
+      background: linear-gradient(135deg, var(--g-dark), var(--g-mid)); color: #fff;
+      font-size: 1rem; font-weight: 800; cursor: pointer;
     }
 
-    .logo-wrap { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
-    .logo-svg { width: 92px; height: 68px; }
-    header h1 { font-size: 1.25rem; font-weight: 800; letter-spacing: 0.6px; }
-    header p { font-size: 0.74rem; opacity: 0.9; margin-top: 1px; }
-
-    .container { max-width: 680px; margin: 0 auto; padding: 14px; }
-
-    .wheel-bar {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 10px 12px;
-      box-shadow: var(--shadow);
-      margin-bottom: 12px;
-      display: flex;
-      align-items: center;
-      gap: 10px;
+    .debt-list { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+    .debt-pill {
+      background: #fff7ed; border: 1px solid #f5cba7; color: #7c2d12;
+      border-radius: 12px; padding: 11px 14px; font-weight: 800; font-size: 0.98rem;
     }
-    .wheel-bar label { margin: 0; font-size: 0.82rem; font-weight: 700; color: var(--teal-dark); white-space: nowrap; }
-    .wheel-bar select { flex: 1; padding: 8px 10px; border: 1px solid var(--border); border-radius: 10px; font-size: 0.92rem; font-weight: 600; background: var(--teal-light); color: var(--teal-dark); }
+    .debt-pill.ok { background: #e6f3ee; border-color: #9fd0bc; color: #0f5c4c; }
 
-    .tabs {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 6px;
-      background: var(--card);
-      padding: 6px;
-      border-radius: var(--radius);
-      box-shadow: var(--shadow);
-      margin-bottom: 14px;
+    .bal-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; }
+    .bal-item { background: var(--g-soft); border: 1px solid var(--g-border); border-radius: 12px; padding: 12px; }
+
+    .v1-row {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+      padding: 10px 6px; border-bottom: 1px solid #e3ece8; font-size: 0.92rem;
     }
-    .tab-btn { border: none; background: transparent; color: var(--muted); padding: 10px 4px; border-radius: 10px; font-size: 0.82rem; font-weight: 600; cursor: pointer; }
-    .tab-btn.active { background: var(--teal); color: #fff; box-shadow: 0 2px 6px rgba(27, 107, 120, 0.3); }
-    .tab-panel { display: none; }
-    .tab-panel.active { display: block; }
+    .v1-row:last-child { border-bottom: none; }
+    .v1-row.done { opacity: 0.55; text-decoration: line-through; }
+    .v1-row.done .v1-actions { text-decoration: none; }
+    .v1-actions { display: flex; gap: 6px; }
 
-    .card { background: var(--card); border-radius: var(--radius); padding: 16px; margin-bottom: 14px; box-shadow: var(--shadow); border: 1px solid var(--border); }
-    .card-title { font-size: 1rem; font-weight: 700; color: var(--teal-dark); margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
+    .hist-pax { font-size: 0.92rem; color: var(--text); }
+    .hist-trip-num { font-size: 0.72rem; color: var(--muted); opacity: 0.85; margin-right: 4px; }
+    .hist-date { font-weight: 700; color: var(--muted); font-size: 0.88rem; }
+    .hist-driver { font-weight: 800; font-size: 1.08rem; color: var(--g-dark); }
+    .hist-val { font-size: 0.68rem; color: var(--muted); opacity: 0.8; margin-left: 5px; }
 
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    label { display: block; font-size: 0.82rem; font-weight: 600; color: var(--muted); margin-bottom: 5px; margin-top: 10px; }
-    input[type="text"], input[type="date"], input[type="number"], select {
-      width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; font-size: 0.95rem; background: #fff; color: var(--text);
+    .row-flex { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .btn-sm { padding: 5px 9px; border-radius: 8px; border: 1px solid var(--g-border); background: var(--g-soft); color: var(--g-dark); font-weight: 700; font-size: 0.78rem; cursor: pointer; }
+    .btn-danger { background: #fdecea; border-color: #f3c4bf; color: var(--danger); }
+
+    .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.45); display: none; align-items: center; justify-content: center; padding: 14px; z-index: 120; }
+    .modal-bg.open { display: flex; }
+    .modal-box { background: #fff; width: 100%; max-width: 440px; border-radius: 16px; padding: 18px; }
+
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; background: #fff;
+      border-top: 1px solid #d4dfda; display: grid; grid-template-columns: repeat(3, 1fr);
+      padding: 8px 6px; z-index: 60;
     }
-    input:focus, select:focus { outline: none; border-color: var(--teal); box-shadow: 0 0 0 3px var(--teal-light); }
-
-    .chips-group { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
-    .chip { padding: 8px 14px; border-radius: 999px; border: 1.5px solid var(--border); background: #fff; color: var(--text); font-size: 0.88rem; font-weight: 600; cursor: pointer; user-select: none; }
-    .chip.selected { background: var(--teal); color: #fff; border-color: var(--teal); }
-
-    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 11px 16px; border: none; border-radius: 10px; font-size: 0.92rem; font-weight: 600; cursor: pointer; }
-    .btn-primary { background: var(--teal); color: #fff; width: 100%; margin-top: 14px; }
-    .btn-secondary { background: var(--teal-light); color: var(--teal-dark); }
-    .btn-danger { background: var(--danger-bg); color: var(--danger); }
-    .btn-sm { padding: 6px 10px; font-size: 0.78rem; border-radius: 8px; }
-    .btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
-
-    .balance-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
-    .balance-box { background: var(--teal-light); border-radius: 12px; padding: 12px; text-align: center; border: 1px solid #c7dfe3; }
-    .balance-name { font-weight: 700; font-size: 0.95rem; color: var(--teal-dark); }
-    .balance-val { font-size: 1.45rem; font-weight: 800; margin: 4px 0; }
-    .pos { color: #1e7e34; }
-    .neg { color: var(--danger); }
-    .zero { color: var(--muted); }
-    .balance-meta { font-size: 0.73rem; color: var(--muted); line-height: 1.35; }
-
-    .filters { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
-    .trip-item { border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-bottom: 10px; background: #fff; }
-    .trip-item.settled { opacity: 0.72; background: #f9fbfb; }
-    .trip-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; gap: 6px; flex-wrap: wrap; }
-    .trip-date { font-size: 0.8rem; color: var(--muted); font-weight: 600; }
-    .badge { font-size: 0.72rem; font-weight: 700; padding: 3px 8px; border-radius: 999px; background: var(--teal-light); color: var(--teal-dark); }
-    .badge-settled { background: #e2e8f0; color: #475569; }
-    .trip-body { font-size: 0.92rem; margin-bottom: 8px; }
-    .trip-sub { font-size: 0.82rem; color: var(--teal-dark); font-weight: 600; margin-top: 3px; }
-    .trip-note { font-size: 0.8rem; color: var(--muted); font-style: italic; margin-top: 2px; }
-    .trip-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+    .nav-btn {
+      border: none; background: transparent; color: var(--muted); font-weight: 700; font-size: 0.82rem;
+      display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: pointer; padding: 4px;
+    }
+    .nav-btn.active { color: var(--g-dark); }
 
     #toast {
-      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
-      background: var(--teal-dark); color: #fff; padding: 10px 18px; border-radius: 999px;
-      font-size: 0.85rem; font-weight: 600; box-shadow: 0 4px 12px rgba(0,0,0,0.2);
-      opacity: 0; pointer-events: none; transition: opacity 0.25s; z-index: 999;
+      position: fixed; bottom: 76px; left: 50%; transform: translateX(-50%);
+      background: var(--g-dark); color: #fff; padding: 9px 16px; border-radius: 999px;
+      font-size: 0.85rem; font-weight: 700; opacity: 0; pointer-events: none; transition: opacity 0.2s; z-index: 140;
     }
     #toast.show { opacity: 1; }
-
-    .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.45); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 500; }
-    .modal-backdrop.open { display: flex; }
-    .modal { background: #fff; width: 100%; max-width: 440px; border-radius: var(--radius); padding: 18px; max-height: 90vh; overflow-y: auto; }
-
-    .list-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 10px; border-bottom: 1px solid var(--border); gap: 8px; flex-wrap: wrap; }
-    .list-row:last-child { border-bottom: none; }
-    .empty-msg { text-align: center; color: var(--muted); font-size: 0.88rem; padding: 20px 10px; }
   </style>
 </head>
 <body>
 
-<header>
-  <div class="logo-wrap">
-    <!-- Opción 2 centrada: Monograma moderno JGF con rueda y flechas -->
-    <svg class="logo-svg" viewBox="0 0 180 120" xmlns="http://www.w3.org/2000/svg" aria-label="Logo Opción 2 JGF La Rueda">
-      <g transform="translate(90, 56)">
-        <circle cx="0" cy="0" r="44" fill="none" stroke="#ffffff" stroke-width="5" stroke-dasharray="14 6"/>
-        <path d="M 0 -49 A 49 49 0 1 1 -36 -33" fill="none" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round"/>
-        <polygon points="-42,-26 -30,-39 -27,-24" fill="#ffffff"/>
-        <path d="M 36 33 A 49 49 0 0 1 -36 33" fill="none" stroke="rgba(255,255,255,0.65)" stroke-width="2.5" stroke-linecap="round"/>
-        <circle cx="0" cy="0" r="30" fill="#0f4c5c" stroke="#ffffff" stroke-width="2.5"/>
-        <text x="0" y="9" text-anchor="middle" fill="#ffffff" font-size="24" font-weight="900" letter-spacing="1.5" font-family="Arial, sans-serif">JGF</text>
-      </g>
-    </svg>
-    <h1>LA RUEDA</h1>
-    <p>Subruedas · Destino y KM · v1 + v2</p>
+<header class="topbar">
+  <div class="topbar-main">
+    <div class="brand">
+      <div class="jgf-logo-wrapper" aria-label="JGF">
+        <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="50" cy="50" r="46" fill="#0f5c4c"/>
+          <circle cx="50" cy="50" r="42" stroke="#ffffff" stroke-width="3" stroke-dasharray="14 4"/>
+          <circle cx="50" cy="50" r="35" fill="#136b59" stroke="#ffffff" stroke-width="1.5"/>
+          <text x="50" y="58" text-anchor="middle" fill="#ffffff" font-family="system-ui, -apple-system, sans-serif" font-weight="900" font-size="25" letter-spacing="0.5">JGF</text>
+        </svg>
+      </div>
+      <div>
+        <h1>La Rueda</h1>
+        <div class="brand-sub" id="headerMeta">3 compañeros · Cálculo bilateral</div>
+      </div>
+    </div>
+    <button class="wa-top-btn" id="waBtn">💬 WhatsApp</button>
   </div>
+  <div class="summary-pill" id="summaryPill">15 trayectos (15 pendientes) · Pepe, Mara, Ana</div>
+  <div class="wheels-strip" id="wheelsStrip"></div>
 </header>
 
-<div class="container">
-  <div class="wheel-bar">
-    <label for="activeWheelSelect">Subrueda:</label>
-    <select id="activeWheelSelect"></select>
-  </div>
-
-  <div class="tabs">
-    <button class="tab-btn active" data-tab="registrar">Registrar</button>
-    <button class="tab-btn" data-tab="balance">Balance</button>
-    <button class="tab-btn" data-tab="historial">Historial</button>
-    <button class="tab-btn" data-tab="ajustes">Ajustes</button>
-  </div>
-
-  <!-- TAB 1: REGISTRAR -->
-  <section id="tab-registrar" class="tab-panel active">
+<main class="wrap">
+  <section id="panel-registrar" class="panel active">
     <div class="card">
-      <div class="card-title">Nuevo trayecto</div>
+      <h2>¿A quién le toca conducir hoy?</h2>
+      <p class="hint">Marca quiénes vais hoy y calcula al instante según vuestros saldos directos.</p>
+      <div class="chips" id="todayChips"></div>
+      <div class="suggest-box">
+        <div class="suggest-tag">SUGERENCIA PARA HOY</div>
+        <div class="suggest-who" id="suggestWho">Le toca a Pepe</div>
+        <div class="suggest-desc" id="suggestDesc">Calculando saldo pendiente...</div>
+      </div>
+    </div>
 
+    <div class="card">
+      <h2>Apuntar viaje realizado</h2>
+      <p class="hint">Registra el trayecto de hoy o de cualquier día anterior.</p>
+
+      <div class="step-title">1. Fecha del viaje</div>
+      <div class="chips" id="dateChips"></div>
       <div class="grid-2">
-        <div>
-          <label for="tripDate">Fecha</label>
-          <input type="date" id="tripDate" />
-        </div>
-        <div>
-          <label for="tripKm">Kilómetros (km)</label>
-          <input type="number" id="tripKm" value="0" min="0" step="1" />
-        </div>
+        <input type="date" id="tripDate" />
+        <input type="text" id="tripDest" placeholder="Destino (opcional)" />
       </div>
 
-      <label for="tripDestination">Destino</label>
-      <input type="text" id="tripDestination" placeholder="Ej: Centro, Hospital, Trabajo..." />
+      <div class="step-title">2. Tipo de trayecto y km</div>
+      <div class="chips">
+        <button type="button" class="chip on" id="modeRound">↻ Ida y vuelta (1)</button>
+        <button type="button" class="chip" id="modeOneWay">→ Solo un tramo (0,5)</button>
+      </div>
+      <div class="grid-2">
+        <input type="number" id="tripKm" min="0" step="1" placeholder="Kilómetros (km)" />
+        <input type="text" id="tripNote" placeholder="Nota (opcional)" />
+      </div>
 
-      <label>Conductor</label>
-      <div id="driverChips" class="chips-group"></div>
+      <div class="step-title">3. ¿Quién puso el coche (conductor)?</div>
+      <div class="chips" id="driverChips"></div>
 
-      <label>Pasajeros</label>
-      <div id="passengerChips" class="chips-group"></div>
+      <div class="step-title">4. ¿Quiénes fueron en el coche? (marca los pasajeros)</div>
+      <div class="chips" id="ridersChips"></div>
 
-      <label for="tripValue">Valor del trayecto</label>
-      <input type="number" id="tripValue" value="1" min="0.5" step="0.5" />
-
-      <label for="tripNote">Nota (opcional)</label>
-      <input type="text" id="tripNote" placeholder="Ej: Ida y vuelta..." />
-
-      <button class="btn btn-primary" id="saveTripBtn">Guardar trayecto</button>
+      <button class="primary-btn" id="saveTripBtn">🚗 Guardar viaje</button>
     </div>
   </section>
 
-  <!-- TAB 2: BALANCE -->
-  <section id="tab-balance" class="tab-panel">
+  <section id="panel-saldos" class="panel">
     <div class="card">
-      <div class="card-title">
-        <span>Balance actual (sin liquidar)</span>
-        <button class="btn btn-secondary btn-sm" id="settleAllBtn">Liquidar todo</button>
+      <div class="row-flex" style="margin-bottom:6px;">
+        <h2>Quién debe a quién</h2>
+        <button class="btn-sm" id="settleBtn">Liquidar pendientes</button>
       </div>
-      <div id="balanceGrid" class="balance-grid"></div>
-      <p style="font-size:0.78rem;color:var(--muted);margin-top:10px;">
-        <strong>Positivo (+):</strong> ha conducido más.<br>
-        <strong>Negativo (-):</strong> le toca conducir para compensar.
-      </p>
+      <div class="debt-list" id="debtList"></div>
     </div>
 
     <div class="card">
-      <div class="card-title">Siguiente turno sugerido</div>
-      <div id="nextDriverBox" style="font-size:1rem;font-weight:700;color:var(--teal-dark);"></div>
+      <h2>Resumen por persona</h2>
+      <div class="bal-grid" id="balGrid"></div>
+    </div>
+
+    <div class="card">
+      <h2>Ruedas y compañeros</h2>
+      <div id="wheelsManage" style="margin-top:8px;"></div>
+      <div class="grid-2">
+        <input type="text" id="newMemberInput" placeholder="Nuevo compañero..." />
+        <button class="btn-sm" id="addMemberBtn" style="height:40px;">Añadir</button>
+      </div>
+      <div class="row-flex" style="margin-top:12px;">
+        <button class="btn-sm" id="exportBtn">Exportar JSON</button>
+        <button class="btn-sm" id="importBtn">Importar / Fusionar</button>
+        <input type="file" id="importFile" accept=".json,application/json" style="display:none;" />
+      </div>
     </div>
   </section>
 
-  <!-- TAB 3: HISTORIAL -->
-  <section id="tab-historial" class="tab-panel">
+  <section id="panel-historial" class="panel">
     <div class="card">
-      <div class="card-title">
-        <span>Historial de viajes</span>
-        <span id="tripCountBadge" class="badge">0</span>
-      </div>
-
-      <div class="filters">
-        <select id="filterDriver">
-          <option value="">Todos los conductores</option>
-        </select>
-        <select id="filterStatus">
-          <option value="pending">Sin liquidar</option>
-          <option value="all">Todos</option>
-          <option value="settled">Liquidados</option>
-        </select>
-      </div>
-
-      <div id="tripList"></div>
+      <h2>Historial</h2>
+      <div id="tripList" style="margin-top:8px;"></div>
     </div>
   </section>
+</main>
 
-  <!-- TAB 4: AJUSTES -->
-  <section id="tab-ajustes" class="tab-panel">
-    <div class="card">
-      <div class="card-title">Subruedas</div>
-      <div id="wheelsList"></div>
-      <div class="btn-row">
-        <input type="text" id="newWheelName" placeholder="Nueva subrueda (ej: Colegio, Trabajo)..." style="flex:1;" />
-        <button class="btn btn-secondary" id="addWheelBtn">Crear</button>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="card-title">Miembros de esta subrueda</div>
-      <div id="membersList"></div>
-      <div class="btn-row">
-        <input type="text" id="newMemberName" placeholder="Nombre nuevo miembro..." style="flex:1;" />
-        <button class="btn btn-secondary" id="addMemberBtn">Añadir</button>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="card-title">Copia de seguridad (JSON)</div>
-      <p style="font-size:0.82rem;color:var(--muted);margin-bottom:8px;">
-        Exporta o importa todas las subruedas (incluyendo destino y km) con fusión inteligente.
-      </p>
-      <div class="btn-row">
-        <button class="btn btn-secondary" id="exportJsonBtn">Exportar JSON</button>
-        <button class="btn btn-secondary" id="importJsonBtn">Importar / Fusionar JSON</button>
-        <input type="file" id="importFileInput" accept=".json,application/json" style="display:none;" />
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="card-title">
-        <span>Papelera de esta subrueda</span>
-        <button class="btn btn-danger btn-sm" id="emptyTrashBtn">Vaciar</button>
-      </div>
-      <div id="trashList"></div>
-    </div>
-  </section>
-</div>
-
-<!-- Modal editar viaje -->
-<div class="modal-backdrop" id="editModal">
-  <div class="modal">
-    <div class="card-title">Editar trayecto</div>
+<div class="modal-bg" id="editModal">
+  <div class="modal-box">
+    <h2>Editar viaje</h2>
     <input type="hidden" id="editId" />
     <div class="grid-2">
-      <div>
-        <label>Fecha</label>
-        <input type="date" id="editDate" />
-      </div>
-      <div>
-        <label>Kilómetros (km)</label>
-        <input type="number" id="editKm" min="0" step="1" />
-      </div>
+      <div><label>Fecha</label><input type="date" id="editDate" /></div>
+      <div><label>Valor</label><select id="editValue"><option value="1">1</option><option value="0.5">0,5</option></select></div>
     </div>
-    <label>Destino</label>
-    <input type="text" id="editDestination" />
     <label>Conductor</label>
     <select id="editDriver"></select>
     <label>Pasajeros</label>
-    <div id="editPassengerChips" class="chips-group"></div>
-    <label>Valor</label>
-    <input type="number" id="editValue" min="0.5" step="0.5" />
-    <label>Nota</label>
-    <input type="text" id="editNote" />
-    <div class="btn-row" style="margin-top:14px;">
-      <button class="btn btn-primary" id="confirmEditBtn" style="margin-top:0;flex:1;">Guardar cambios</button>
-      <button class="btn btn-secondary" id="cancelEditBtn">Cancelar</button>
+    <div class="chips" id="editRidersChips"></div>
+    <div class="row-flex" style="margin-top:14px;">
+      <button class="primary-btn" id="saveEditBtn" style="margin-top:0;flex:1;">Guardar</button>
+      <button class="btn-sm" id="cancelEditBtn" style="padding:12px 14px;">Cancelar</button>
     </div>
   </div>
 </div>
+
+<nav class="bottom-nav">
+  <button class="nav-btn active" data-panel="registrar">🚗<span>Registrar</span></button>
+  <button class="nav-btn" data-panel="saldos">⚖️<span>Saldos</span></button>
+  <button class="nav-btn" data-panel="historial">📋<span>Historial</span></button>
+</nav>
 
 <div id="toast"></div>
 
 <script>
-  const STORAGE_KEY = "la_rueda_jgf_v1_v2_opt2_data";
-
-  const V1_TRIPS = [
-    { id: "v1-01", date: "2026-11-19", destination: "", km: 0, driver: "Pepe", passengers: ["Mara", "Ana"], value: 1, note: "Histórico v1", settled: false, updatedAt: 1763510400000 },
-    { id: "v1-02", date: "2026-11-21", destination: "", km: 0, driver: "Mara", passengers: ["Pepe", "Ana"], value: 1, note: "Histórico v1", settled: false, updatedAt: 1763683200000 },
-    { id: "v1-03", date: "2026-11-23", destination: "", km: 0, driver: "Ana", passengers: ["Pepe", "Mara"], value: 1, note: "Histórico v1", settled: false, updatedAt: 1763856000000 },
-    { id: "v1-04", date: "2026-11-25", destination: "", km: 0, driver: "Pepe", passengers: ["Mara", "Ana"], value: 1, note: "Histórico v1", settled: false, updatedAt: 1764028800000 },
-    { id: "v1-05", date: "2026-11-27", destination: "", km: 0, driver: "Mara", passengers: ["Pepe", "Ana"], value: 1, note: "Histórico v1", settled: false, updatedAt: 1764201600000 },
-    { id: "v1-06", date: "2026-11-29", destination: "", km: 0, driver: "Ana", passengers: ["Pepe", "Mara"], value: 1, note: "Histórico v1", settled: false, updatedAt: 1764374400000 },
-    { id: "v1-07", date: "2026-12-01", destination: "", km: 0, driver: "Pepe", passengers: ["Mara", "Ana"], value: 1, note: "Histórico v1", settled: false, updatedAt: 1764547200000 },
-    { id: "v1-08", date: "2026-12-03", destination: "", km: 0, driver: "Mara", passengers: ["Pepe", "Ana"], value: 1, note: "Histórico v1", settled: false, updatedAt: 1764720000000 },
-    { id: "v1-09", date: "2026-12-05", destination: "", km: 0, driver: "Ana", passengers: ["Pepe", "Mara"], value: 1, note: "Histórico v1", settled: false, updatedAt: 1764892800000 },
-    { id: "v1-10", date: "2026-12-08", destination: "", km: 0, driver: "Pepe", passengers: ["Mara", "Ana"], value: 1, note: "Histórico v1", settled: false, updatedAt: 1765152000000 },
-    { id: "v1-11", date: "2026-12-10", destination: "", km: 0, driver: "Mara", passengers: ["Pepe", "Ana"], value: 1, note: "Histórico v1", settled: false, updatedAt: 1765324800000 },
-    { id: "v1-12", date: "2026-12-12", destination: "", km: 0, driver: "Ana", passengers: ["Pepe", "Mara"], value: 1, note: "Histórico v1", settled: false, updatedAt: 1765497600000 },
-    { id: "v1-13", date: "2026-12-15", destination: "", km: 0, driver: "Pepe", passengers: ["Mara", "Ana"], value: 1, note: "Histórico v1", settled: false, updatedAt: 1765756800000 },
-    { id: "v1-14", date: "2026-12-17", destination: "", km: 0, driver: "Mara", passengers: ["Pepe", "Ana"], value: 1, note: "Histórico v1", settled: false, updatedAt: 1765929600000 }
+(function() {
+  const KEY = "la_rueda_jgf_hoja_2026_v3";
+  const HOJA_TRIPS = [
+    { id: "h-01", date: "2026-11-19", driver: "Pepe", riders: ["Pepe", "Mara"], value: 1, settled: false, updatedAt: 1763510400000 },
+    { id: "h-02", date: "2026-11-20", driver: "Ana",  riders: ["Ana", "Mara"],  value: 1, settled: false, updatedAt: 1763596800000 },
+    { id: "h-03", date: "2026-11-23", driver: "Mara", riders: ["Mara", "Ana"],  value: 1, settled: false, updatedAt: 1763856000000 },
+    { id: "h-04", date: "2026-11-24", driver: "Ana",  riders: ["Ana", "Mara"],  value: 1, settled: false, updatedAt: 1763942400000 },
+    { id: "h-05", date: "2026-11-25", driver: "Ana",  riders: ["Ana", "Pepe"],  value: 1, settled: false, updatedAt: 1764028800000 },
+    { id: "h-06", date: "2026-11-26", driver: "Pepe", riders: ["Pepe", "Ana"],  value: 1, settled: false, updatedAt: 1764115200000 },
+    { id: "h-07", date: "2026-11-27", driver: "Ana",  riders: ["Ana", "Pepe"],  value: 1, settled: false, updatedAt: 1764201600000 },
+    { id: "h-08", date: "2026-11-30", driver: "Mara", riders: ["Mara", "Ana", "Pepe"], value: 1, settled: false, updatedAt: 1764460800000 },
+    { id: "h-09", date: "2026-12-01", driver: "Pepe", riders: ["Pepe", "Ana"],  value: 1, settled: false, updatedAt: 1764547200000 },
+    { id: "h-10", date: "2026-12-02", driver: "Ana",  riders: ["Ana", "Mara"],  value: 1, settled: false, updatedAt: 1764633600000 },
+    { id: "h-11", date: "2026-12-14", driver: "Pepe", riders: ["Pepe", "Ana"],  value: 1, settled: false, updatedAt: 1765670400000 },
+    { id: "h-12", date: "2026-12-15", driver: "Mara", riders: ["Mara", "Pepe", "Ana"], value: 1, settled: false, updatedAt: 1765756800000 },
+    { id: "h-13", date: "2026-12-16", driver: "Ana",  riders: ["Ana", "Mara"],  value: 1, settled: false, updatedAt: 1765843200000 },
+    { id: "h-14", date: "2026-12-17", driver: "Ana",  riders: ["Ana", "Pepe"],  value: 1, settled: false, updatedAt: 1765929600000 },
+    { id: "h-15", date: "2026-12-18", driver: "Ana",  riders: ["Ana", "Mara", "Pepe"], value: 1, settled: false, updatedAt: 1766016000000 }
   ];
 
-  const INITIAL_STATE = {
-    activeWheelId: "wheel-main",
-    wheels: [
-      {
-        id: "wheel-main",
-        name: "Rueda principal",
-        members: ["Pepe", "Mara", "Ana"],
-        trips: JSON.parse(JSON.stringify(V1_TRIPS)),
-        trash: []
-      }
-    ]
-  };
-
-  let state = loadState();
-  let selectedDriver = "";
-  let selectedPassengers = new Set();
+  function defaultState() {
+    return {
+      activeId: "rueda-1",
+      wheels: [
+        { id: "rueda-1", name: "Rueda 1", members: ["Pepe", "Mara", "Ana"], trips: JSON.parse(JSON.stringify(HOJA_TRIPS)) },
+        { id: "rueda-2", name: "Rueda 2", members: ["Pepe", "Mara", "Ana"], trips: [] }
+      ]
+    };
+  }
 
   function loadState() {
     try {
-      const raw = localStorage.getItem(STORAGE_KEY);
+      const raw = localStorage.getItem(KEY);
       if (raw) {
         const parsed = JSON.parse(raw);
-        if (parsed && Array.isArray(parsed.wheels) && parsed.wheels.length > 0) return parsed;
+        if (parsed && Array.isArray(parsed.wheels) && parsed.wheels.length) return parsed;
       }
     } catch (e) {}
-    const copy = JSON.parse(JSON.stringify(INITIAL_STATE));
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(copy));
-    return copy;
+    return defaultState();
   }
 
-  function saveState() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
-  function getWheel() { return state.wheels.find(w => w.id === state.activeWheelId) || state.wheels[0]; }
+  let state = loadState();
 
-  function showToast(msg) {
-    const t = document.getElementById("toast");
-    t.textContent = msg;
-    t.classList.add("show");
-    setTimeout(() => t.classList.remove("show"), 2400);
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
   }
 
-  const todayStr = new Date().toISOString().split("T")[0];
-  document.getElementById("tripDate").value = todayStr;
-
-  document.querySelectorAll(".tab-btn").forEach(btn => {
-    btn.addEventListener("click", () => {
-      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
-      document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
-      btn.classList.add("active");
-      document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
-      renderAll();
-    });
-  });
-
-  function renderWheelSelector() {
-    const sel = document.getElementById("activeWheelSelect");
-    sel.innerHTML = "";
-    state.wheels.forEach(w => {
-      const opt = document.createElement("option");
-      opt.value = w.id;
-      opt.textContent = w.name;
-      if (w.id === getWheel().id) opt.selected = true;
-      sel.appendChild(opt);
-    });
-  }
-
-  document.getElementById("activeWheelSelect").addEventListener("change", (e) => {
-    state.activeWheelId = e.target.value;
-    selectedDriver = "";
-    selectedPassengers.clear();
-    saveState();
-    renderAll();
-    showToast("Subrueda cambiada");
-  });
-
-  function renderWheelsList() {
-    const wrap = document.getElementById("wheelsList");
-    wrap.innerHTML = "";
-    const active = getWheel();
-    state.wheels.forEach(w => {
-      const row = document.createElement("div");
-      row.className = "list-row";
-      row.innerHTML = `
-        <div><strong>${w.name}</strong> <span style="font-size:0.78rem;color:var(--muted);">(${w.trips.length} viajes)</span></div>
-        <div style="display:flex;gap:6px;flex-wrap:wrap;">
-          <button class="btn btn-secondary btn-sm" onclick="renameWheel('${w.id}')">Editar</button>
-          ${w.id !== active.id ? `<button class="btn btn-secondary btn-sm" onclick="switchWheel('${w.id}')">Usar</button>` : `<span class="badge">Activa</span>`}
-          ${state.wheels.length > 1 ? `<button class="btn btn-danger btn-sm" onclick="deleteWheel('${w.id}')">Borrar</button>` : ""}
-        </div>
-      `;
-      wrap.appendChild(row);
-    });
-  }
-
-  window.renameWheel = function(id) {
-    const w = state.wheels.find(x => x.id === id);
-    if (!w) return;
-    const next = prompt("Nuevo nombre de la subrueda:", w.name);
-    if (next === null) return;
-    const name = next.trim();
-    if (!name) return showToast("El nombre no puede estar vacío");
-    w.name = name;
-    saveState(); renderAll(); showToast("Subrueda actualizada");
+  const wheel = () => state.wheels.find(w => w.id === state.activeId) || state.wheels[0];
+  const toast = (m) => { const t = document.getElementById("toast"); t.textContent = m; t.classList.add("show"); setTimeout(() => t.classList.remove("show"), 2000); };
+  const fmtVal = (n) => String(Number(n.toFixed(2))).replace(".", ",");
+  const isoOffset = (d) => { const x = new Date(); x.setDate(x.getDate() - d); return x.toISOString().slice(0, 10); };
+  const fmtDateEs = (iso) => {
+    const p = String(iso || "").split("-");
+    return (p.length === 3) ? `${p[2]}/${p[1]}/${p[0]}` : iso;
   };
 
-  window.switchWheel = function(id) { state.activeWheelId = id; selectedDriver = ""; selectedPassengers.clear(); saveState(); renderAll(); };
-  window.deleteWheel = function(id) {
-    if (state.wheels.length <= 1 || !confirm("¿Borrar esta subrueda?")) return;
-    state.wheels = state.wheels.filter(w => w.id !== id);
-    if (state.activeWheelId === id) state.activeWheelId = state.wheels[0].id;
-    saveState(); renderAll(); showToast("Subrueda borrada");
-  };
+  let todayGroup = new Set();
+  let tripValue = 1;
+  let driver = "";
+  let passengers = new Set();
+  let editRiders = new Set();
 
-  document.getElementById("addWheelBtn").addEventListener("click", () => {
-    const input = document.getElementById("newWheelName");
-    const name = input.value.trim();
-    if (!name) return;
-    const newWheel = { id: "wheel-" + Date.now(), name, members: [...getWheel().members], trips: [], trash: [] };
-    state.wheels.push(newWheel);
-    state.activeWheelId = newWheel.id;
-    input.value = ""; selectedDriver = ""; selectedPassengers.clear();
-    saveState(); renderAll(); showToast(`Subrueda "${name}" creada`);
-  });
+  document.getElementById("tripDate").value = isoOffset(0);
 
-  function renderFormChips() {
-    const w = getWheel();
-    const dWrap = document.getElementById("driverChips");
-    const pWrap = document.getElementById("passengerChips");
-    dWrap.innerHTML = ""; pWrap.innerHTML = "";
-    if (!w.members.includes(selectedDriver)) selectedDriver = w.members[0] || "";
-
-    w.members.forEach(m => {
-      const dChip = document.createElement("div");
-      dChip.className = "chip" + (selectedDriver === m ? " selected" : "");
-      dChip.textContent = m;
-      dChip.onclick = () => { selectedDriver = m; selectedPassengers.delete(m); renderFormChips(); };
-      dWrap.appendChild(dChip);
-
-      if (m !== selectedDriver) {
-        const pChip = document.createElement("div");
-        pChip.className = "chip" + (selectedPassengers.has(m) ? " selected" : "");
-        pChip.textContent = m;
-        pChip.onclick = () => {
-          if (selectedPassengers.has(m)) selectedPassengers.delete(m);
-          else selectedPassengers.add(m);
-          renderFormChips();
-        };
-        pWrap.appendChild(pChip);
-      }
-    });
+  function syncSelectionDefaults() {
+    const w = wheel();
+    todayGroup = new Set(w.members);
+    driver = w.members[0] || "";
+    passengers = new Set();
   }
-
-  document.getElementById("saveTripBtn").addEventListener("click", () => {
-    const w = getWheel();
-    const date = document.getElementById("tripDate").value || todayStr;
-    const km = Math.max(0, parseFloat(document.getElementById("tripKm").value) || 0);
-    const destination = document.getElementById("tripDestination").value.trim();
-    const value = parseFloat(document.getElementById("tripValue").value) || 1;
-    const note = document.getElementById("tripNote").value.trim();
-    const passengers = Array.from(selectedPassengers);
-
-    if (!selectedDriver) return showToast("Elige un conductor");
-    if (passengers.length === 0) return showToast("Elige al menos un pasajero");
-
-    w.trips.unshift({
-      id: "t-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6),
-      date, destination, km, driver: selectedDriver, passengers, value, note, settled: false, updatedAt: Date.now()
-    });
-
-    selectedPassengers.clear();
-    document.getElementById("tripDestination").value = "";
-    document.getElementById("tripKm").value = "0";
-    document.getElementById("tripNote").value = "";
-    document.getElementById("tripValue").value = "1";
-    saveState(); renderAll(); showToast("Trayecto guardado");
-  });
+  syncSelectionDefaults();
 
   function computeBalances() {
-    const w = getWheel();
-    const stats = {};
-    w.members.forEach(m => { stats[m] = { driven: 0, ridden: 0, net: 0, kmDriven: 0, kmRidden: 0 }; });
+    const w = wheel();
+    const km = {}, pair = {}, owedBy = {}, owedTo = {}, fromMap = {}, toMap = {};
+    w.members.forEach(m => { km[m] = 0; pair[m] = {}; owedBy[m] = 0; owedTo[m] = 0; fromMap[m] = {}; toMap[m] = {}; });
 
     w.trips.filter(t => !t.settled).forEach(t => {
       const val = Number(t.value) || 1;
-      const km = Number(t.km) || 0;
-      if (!stats[t.driver]) stats[t.driver] = { driven: 0, ridden: 0, net: 0, kmDriven: 0, kmRidden: 0 };
-      stats[t.driver].kmDriven += km;
-      t.passengers.forEach(p => {
-        if (!stats[p]) stats[p] = { driven: 0, ridden: 0, net: 0, kmDriven: 0, kmRidden: 0 };
-        stats[t.driver].driven += val;
-        stats[t.driver].net += val;
-        stats[p].ridden += val;
-        stats[p].net -= val;
-        stats[p].kmRidden += km;
+      const dr = t.driver;
+      km[dr] = (km[dr] || 0) + (Number(t.km) || 0);
+      (t.riders || []).forEach(r => {
+        if (!r || r === dr) return;
+        pair[dr][r] = (pair[dr][r] || 0) + val;
+        pair[r][dr] = (pair[r][dr] || 0) - val;
       });
     });
-    return stats;
+
+    const debts = [];
+    for (let i = 0; i < w.members.length; i++) {
+      for (let j = i + 1; j < w.members.length; j++) {
+        const a = w.members[i], b = w.members[j];
+        const v = (pair[a] && pair[a][b]) || 0;
+        if (v > 0) {
+          debts.push(`${b} debe ${fmtVal(v)} a ${a}`);
+          owedBy[b] += v; owedTo[a] += v; toMap[b][a] = v; fromMap[a][b] = v;
+        } else if (v < 0) {
+          const absV = Math.abs(v);
+          debts.push(`${a} debe ${fmtVal(absV)} a ${b}`);
+          owedBy[a] += absV; owedTo[b] += absV; toMap[a][b] = absV; fromMap[b][a] = absV;
+        }
+      }
+    }
+    return { km, debts, owedBy, owedTo, fromMap, toMap };
   }
 
-  function renderBalance() {
-    const grid = document.getElementById("balanceGrid");
-    const nextBox = document.getElementById("nextDriverBox");
-    const stats = computeBalances();
-    grid.innerHTML = "";
-
-    let lowestMember = null, lowestNet = Infinity;
-    Object.entries(stats).forEach(([name, s]) => {
-      if (s.net < lowestNet) { lowestNet = s.net; lowestMember = name; }
-      const cls = s.net > 0 ? "pos" : s.net < 0 ? "neg" : "zero";
-      const sign = s.net > 0 ? "+" : "";
-      const box = document.createElement("div");
-      box.className = "balance-box";
-      box.innerHTML = `
-        <div class="balance-name">${name}</div>
-        <div class="balance-val ${cls}">${sign}${s.net}</div>
-        <div class="balance-meta">
-          Viajes: ${s.driven} / ${s.ridden}<br>
-          KM: ${s.kmDriven} cond. · ${s.kmRidden} pas.
-        </div>
-      `;
-      grid.appendChild(box);
+  function renderHeader() {
+    const w = wheel();
+    const pending = w.trips.filter(t => !t.settled).length;
+    document.getElementById("headerMeta").textContent = `${w.members.length} compañeros · Cálculo bilateral`;
+    document.getElementById("summaryPill").textContent = `${w.trips.length} trayectos (${pending} pendientes) · ${w.members.join(", ")}`;
+    const strip = document.getElementById("wheelsStrip"); strip.innerHTML = "";
+    state.wheels.forEach(item => {
+      const b = document.createElement("button");
+      b.className = "w-pill" + (item.id === w.id ? " active" : "");
+      b.textContent = `🚗 ${item.name}`;
+      b.onclick = () => { state.activeId = item.id; syncSelectionDefaults(); save(); renderAll(); };
+      strip.appendChild(b);
     });
-
-    nextBox.textContent = lowestMember
-      ? (lowestNet === 0 ? "Todos estáis a cero." : `Le toca conducir a ${lowestMember} (balance ${lowestNet}).`)
-      : "Añade miembros para calcular el turno.";
+    const add = document.createElement("button");
+    add.className = "w-pill add";
+    add.textContent = "🚗 + Rueda";
+    add.onclick = () => {
+      const n = state.wheels.length + 1;
+      const nw = { id: "rueda-" + Date.now(), name: `Rueda ${n}`, members: [...w.members], trips: [] };
+      state.wheels.push(nw); state.activeId = nw.id; syncSelectionDefaults(); save(); renderAll(); toast(`🚗 Rueda ${n} creada`);
+    };
+    strip.appendChild(add);
   }
 
-  document.getElementById("settleAllBtn").addEventListener("click", () => {
-    const w = getWheel();
-    const pending = w.trips.filter(t => !t.settled);
-    if (!pending.length || !confirm(`¿Liquidar ${pending.length} viajes pendientes?`)) return;
-    pending.forEach(t => { t.settled = true; t.updatedAt = Date.now(); });
-    saveState(); renderAll(); showToast("Todo liquidado");
-  });
+  function renderTodayAndForm() {
+    const w = wheel();
+    const { owedBy } = computeBalances();
 
-  function renderFilters() {
-    const w = getWheel();
-    const sel = document.getElementById("filterDriver");
-    const current = sel.value;
-    sel.innerHTML = `<option value="">Todos los conductores</option>`;
+    const tc = document.getElementById("todayChips"); tc.innerHTML = "";
     w.members.forEach(m => {
-      const opt = document.createElement("option");
-      opt.value = m; opt.textContent = m; sel.appendChild(opt);
+      const b = document.createElement("button"); b.type = "button";
+      b.className = "chip" + (todayGroup.has(m) ? " on" : "");
+      b.textContent = `${todayGroup.has(m) ? "✓ " : ""}${m}`;
+      b.onclick = () => { if (todayGroup.has(m) && todayGroup.size > 1) todayGroup.delete(m); else todayGroup.add(m); renderTodayAndForm(); };
+      tc.appendChild(b);
     });
-    sel.value = current;
-  }
 
-  document.getElementById("filterDriver").addEventListener("change", renderHistory);
-  document.getElementById("filterStatus").addEventListener("change", renderHistory);
+    const pool = w.members.filter(m => todayGroup.has(m));
+    const chosen = pool.slice().sort((a, b) => (owedBy[b] || 0) - (owedBy[a] || 0))[0] || w.members[0];
+    const debt = owedBy[chosen] || 0;
+    document.getElementById("suggestWho").textContent = `Le toca a ${chosen}`;
+    document.getElementById("suggestDesc").textContent = debt > 0
+      ? `Debe ${fmtVal(debt)} viaje(s) en total a los compañeros.`
+      : `Saldo equilibrado; sugerido por turno.`;
 
-  function renderHistory() {
-    const w = getWheel();
-    const list = document.getElementById("tripList");
-    const badge = document.getElementById("tripCountBadge");
-    const fDriver = document.getElementById("filterDriver").value;
-    const fStatus = document.getElementById("filterStatus").value;
-
-    const filtered = w.trips
-      .filter(t => !fDriver || t.driver === fDriver)
-      .filter(t => fStatus === "all" ? true : fStatus === "pending" ? !t.settled : t.settled)
-      .sort((a, b) => b.date.localeCompare(a.date));
-
-    badge.textContent = filtered.length;
-    list.innerHTML = "";
-    if (!filtered.length) { list.innerHTML = `<div class="empty-msg">No hay viajes con este filtro.</div>`; return; }
-
-    filtered.forEach(t => {
-      const kmTxt = (Number(t.km) || 0) > 0 ? `${t.km} km` : "0 km";
-      const destTxt = t.destination ? `Destino: ${t.destination}` : "";
-      const el = document.createElement("div");
-      el.className = "trip-item" + (t.settled ? " settled" : "");
-      el.innerHTML = `
-        <div class="trip-head">
-          <span class="trip-date">${t.date}</span>
-          <span class="badge ${t.settled ? "badge-settled" : ""}">${t.settled ? "Liquidado" : kmTxt + " · Val " + t.value}</span>
-        </div>
-        <div class="trip-body">
-          <strong>${t.driver}</strong> llevó a <strong>${t.passengers.join(", ")}</strong>
-          ${destTxt ? `<div class="trip-sub">${destTxt} · ${kmTxt}</div>` : ""}
-          ${t.note ? `<div class="trip-note">${t.note}</div>` : ""}
-        </div>
-        <div class="trip-actions">
-          <button class="btn btn-secondary btn-sm" onclick="openEdit('${t.id}')">Editar</button>
-          <button class="btn btn-secondary btn-sm" onclick="toggleSettle('${t.id}')">${t.settled ? "Reabrir" : "Liquidar"}</button>
-          <button class="btn btn-danger btn-sm" onclick="moveToTrash('${t.id}')">Borrar</button>
-        </div>
-      `;
-      list.appendChild(el);
+    const dc = document.getElementById("dateChips"); dc.innerHTML = "";
+    [["Hoy", 0], ["Ayer", 1], ["Anteayer", 2]].forEach(([label, off]) => {
+      const val = isoOffset(off);
+      const b = document.createElement("button"); b.type = "button";
+      b.className = "chip" + (document.getElementById("tripDate").value === val ? " on" : "");
+      b.textContent = label;
+      b.onclick = () => { document.getElementById("tripDate").value = val; renderTodayAndForm(); };
+      dc.appendChild(b);
     });
-  }
 
-  window.toggleSettle = function(id) {
-    const t = getWheel().trips.find(x => x.id === id);
-    if (!t) return;
-    t.settled = !t.settled; t.updatedAt = Date.now();
-    saveState(); renderAll();
-  };
+    if (!w.members.includes(driver)) driver = w.members[0] || "";
+    passengers.delete(driver);
 
-  window.moveToTrash = function(id) {
-    const w = getWheel();
-    const idx = w.trips.findIndex(x => x.id === id);
-    if (idx === -1) return;
-    const [removed] = w.trips.splice(idx, 1);
-    removed.deletedAt = Date.now();
-    w.trash.unshift(removed);
-    saveState(); renderAll(); showToast("Movido a la papelera");
-  };
-
-  let editPassengersSet = new Set();
-  window.openEdit = function(id) {
-    const w = getWheel();
-    const t = w.trips.find(x => x.id === id);
-    if (!t) return;
-    document.getElementById("editId").value = t.id;
-    document.getElementById("editDate").value = t.date;
-    document.getElementById("editKm").value = t.km || 0;
-    document.getElementById("editDestination").value = t.destination || "";
-    document.getElementById("editValue").value = t.value;
-    document.getElementById("editNote").value = t.note || "";
-
-    const dSel = document.getElementById("editDriver");
-    dSel.innerHTML = "";
+    const drc = document.getElementById("driverChips"); drc.innerHTML = "";
     w.members.forEach(m => {
-      const opt = document.createElement("option");
-      opt.value = m; opt.textContent = m;
-      if (m === t.driver) opt.selected = true;
-      dSel.appendChild(opt);
+      const b = document.createElement("button"); b.type = "button";
+      b.className = "chip" + (driver === m ? " on" : "");
+      b.textContent = `🚗 ${m}`;
+      b.onclick = () => { driver = m; passengers.delete(m); renderTodayAndForm(); };
+      drc.appendChild(b);
     });
 
-    editPassengersSet = new Set(t.passengers);
-    renderEditPassengerChips();
-    document.getElementById("editModal").classList.add("open");
-  };
-
-  function renderEditPassengerChips() {
-    const w = getWheel();
-    const driver = document.getElementById("editDriver").value;
-    const wrap = document.getElementById("editPassengerChips");
-    wrap.innerHTML = "";
+    const rdc = document.getElementById("ridersChips"); rdc.innerHTML = "";
     w.members.forEach(m => {
       if (m === driver) return;
-      const chip = document.createElement("div");
-      chip.className = "chip" + (editPassengersSet.has(m) ? " selected" : "");
-      chip.textContent = m;
-      chip.onclick = () => {
-        if (editPassengersSet.has(m)) editPassengersSet.delete(m);
-        else editPassengersSet.add(m);
-        renderEditPassengerChips();
-      };
-      wrap.appendChild(chip);
+      const on = passengers.has(m);
+      const b = document.createElement("button"); b.type = "button";
+      b.className = "chip" + (on ? " on" : "");
+      b.textContent = `${on ? "✓ " : ""}${m}`;
+      b.onclick = () => { if (passengers.has(m)) passengers.delete(m); else passengers.add(m); renderTodayAndForm(); };
+      rdc.appendChild(b);
     });
   }
 
-  document.getElementById("editDriver").addEventListener("change", () => {
-    editPassengersSet.delete(document.getElementById("editDriver").value);
-    renderEditPassengerChips();
-  });
+  document.getElementById("modeRound").onclick = () => { tripValue = 1; document.getElementById("modeRound").classList.add("on"); document.getElementById("modeOneWay").classList.remove("on"); };
+  document.getElementById("modeOneWay").onclick = () => { tripValue = 0.5; document.getElementById("modeOneWay").classList.add("on"); document.getElementById("modeRound").classList.remove("on"); };
 
-  document.getElementById("cancelEditBtn").addEventListener("click", () => document.getElementById("editModal").classList.remove("open"));
-
-  document.getElementById("confirmEditBtn").addEventListener("click", () => {
-    const w = getWheel();
-    const t = w.trips.find(x => x.id === document.getElementById("editId").value);
-    if (!t) return;
-    if (!editPassengersSet.size) return showToast("Elige al menos un pasajero");
-    t.date = document.getElementById("editDate").value;
-    t.km = Math.max(0, parseFloat(document.getElementById("editKm").value) || 0);
-    t.destination = document.getElementById("editDestination").value.trim();
-    t.driver = document.getElementById("editDriver").value;
-    t.passengers = Array.from(editPassengersSet);
-    t.value = parseFloat(document.getElementById("editValue").value) || 1;
-    t.note = document.getElementById("editNote").value.trim();
-    t.updatedAt = Date.now();
-    document.getElementById("editModal").classList.remove("open");
-    saveState(); renderAll(); showToast("Viaje actualizado");
-  });
-
-  function renderMembers() {
-    const w = getWheel();
-    const wrap = document.getElementById("membersList");
-    wrap.innerHTML = "";
-    w.members.forEach((m, idx) => {
-      const row = document.createElement("div");
-      row.className = "list-row";
-      row.innerHTML = `
-        <strong>${m}</strong>
-        <div style="display:flex;gap:6px;">
-          <button class="btn btn-secondary btn-sm" onclick="renameMember(${idx})">Editar</button>
-          <button class="btn btn-danger btn-sm" onclick="removeMember(${idx})">Quitar</button>
-        </div>
-      `;
-      wrap.appendChild(row);
+  document.getElementById("saveTripBtn").onclick = () => {
+    const w = wheel();
+    const pax = Array.from(passengers).filter(p => p !== driver);
+    if (!driver || !pax.length) return toast("Marca al menos un pasajero");
+    w.trips.unshift({
+      id: "t-" + Date.now(),
+      date: document.getElementById("tripDate").value || isoOffset(0),
+      dest: document.getElementById("tripDest").value.trim(),
+      km: Math.max(0, Number(document.getElementById("tripKm").value) || 0),
+      driver, riders: [driver, ...pax], value: tripValue,
+      note: document.getElementById("tripNote").value.trim(),
+      settled: false, updatedAt: Date.now()
     });
-  }
+    passengers.clear();
+    document.getElementById("tripDest").value = "";
+    document.getElementById("tripKm").value = "";
+    document.getElementById("tripNote").value = "";
+    save(); renderAll(); toast("🚗 Viaje guardado");
+  };
 
-  window.renameMember = function(idx) {
-    const w = getWheel();
-    const oldName = w.members[idx];
-    if (!oldName) return;
-    const next = prompt("Nuevo nombre del miembro:", oldName);
-    if (next === null) return;
-    const newName = next.trim();
-    if (!newName) return showToast("El nombre no puede estar vacío");
-    if (w.members.some((m, i) => i !== idx && m === newName)) return showToast("Ese nombre ya existe");
+  function renderSaldos() {
+    const w = wheel();
+    const { km, debts, owedBy, owedTo, fromMap, toMap } = computeBalances();
 
-    w.members[idx] = newName;
-    if (selectedDriver === oldName) selectedDriver = newName;
-    if (selectedPassengers.has(oldName)) {
-      selectedPassengers.delete(oldName);
-      selectedPassengers.add(newName);
+    const dl = document.getElementById("debtList"); dl.innerHTML = "";
+    if (!debts.length) {
+      const ok = document.createElement("div"); ok.className = "debt-pill ok"; ok.textContent = "✓ Todo liquidado"; dl.appendChild(ok);
+    } else {
+      debts.forEach(txt => { const d = document.createElement("div"); d.className = "debt-pill"; d.textContent = `🚗 ${txt}`; dl.appendChild(d); });
     }
 
-    const replaceInTrips = (arr) => {
-      (arr || []).forEach(t => {
-        if (t.driver === oldName) t.driver = newName;
-        t.passengers = (t.passengers || []).map(p => p === oldName ? newName : p);
-      });
-    };
-    replaceInTrips(w.trips);
-    replaceInTrips(w.trash);
+    const g = document.getElementById("balGrid"); g.innerHTML = "";
+    w.members.forEach(m => {
+      const debe = owedBy[m] || 0;
+      const leDeben = owedTo[m] || 0;
+      const toTxt = Object.entries(toMap[m] || {}).map(([who, v]) => `${fmtVal(v)} a ${who}`).join(" + ");
+      const fromTxt = Object.entries(fromMap[m] || {}).map(([who, v]) => `${fmtVal(v)} de ${who}`).join(" + ");
 
-    saveState(); renderAll(); showToast("Miembro actualizado");
-  };
+      const d = document.createElement("div"); d.className = "bal-item";
+      d.innerHTML = `
+        <strong>🚗 ${m}</strong>
+        <div style="font-size:0.95rem;font-weight:800;margin:6px 0;">
+          Debe ${fmtVal(debe)}${toTxt ? ` (${toTxt})` : ""} · Le deben ${fmtVal(leDeben)}${fromTxt ? ` (${fromTxt})` : ""}
+        </div>
+        <small>${km[m] || 0} km</small>`;
+      g.appendChild(d);
+    });
 
-  document.getElementById("addMemberBtn").addEventListener("click", () => {
-    const w = getWheel();
-    const input = document.getElementById("newMemberName");
-    const name = input.value.trim();
-    if (!name || w.members.includes(name)) return;
-    w.members.push(name); input.value = "";
-    saveState(); renderAll(); showToast(`Añadido: ${name}`);
-  });
-
-  window.removeMember = function(idx) {
-    const w = getWheel();
-    const name = w.members[idx];
-    if (!name) return;
-    if (w.members.length <= 2 || !confirm(`¿Quitar a ${name}?`)) return;
-    w.members = w.members.filter((_, i) => i !== idx);
-    selectedPassengers.delete(name);
-    saveState(); renderAll();
-  };
-
-  function renderTrash() {
-    const w = getWheel();
-    const wrap = document.getElementById("trashList");
-    wrap.innerHTML = "";
-    if (!w.trash || !w.trash.length) { wrap.innerHTML = `<div class="empty-msg">La papelera está vacía.</div>`; return; }
-    w.trash.forEach(t => {
-      const el = document.createElement("div");
-      el.className = "trip-item";
-      el.innerHTML = `
-        <div class="trip-head"><span class="trip-date">${t.date}</span><span class="badge badge-settled">Borrado</span></div>
-        <div class="trip-body"><strong>${t.driver}</strong> → ${t.passengers.join(", ")}</div>
-        <div class="trip-actions"><button class="btn btn-secondary btn-sm" onclick="restoreTrip('${t.id}')">Restaurar</button></div>
-      `;
-      wrap.appendChild(el);
+    const wm = document.getElementById("wheelsManage"); wm.innerHTML = "";
+    state.wheels.forEach(item => {
+      const r = document.createElement("div"); r.className = "v1-row";
+      r.innerHTML = `<span><strong>🚗 ${item.name}</strong> (${item.trips.length})</span><div class="v1-actions"><button class="btn-sm" onclick="window.__lrRenameWheel('${item.id}')">Renombrar</button>${state.wheels.length > 1 ? `<button class="btn-sm btn-danger" onclick="window.__lrDelWheel('${item.id}')">Borrar</button>` : ""}</div>`;
+      wm.appendChild(r);
     });
   }
 
-  window.restoreTrip = function(id) {
-    const w = getWheel();
-    const idx = w.trash.findIndex(x => x.id === id);
-    if (idx === -1) return;
-    const [item] = w.trash.splice(idx, 1);
-    delete item.deletedAt; w.trips.unshift(item);
-    saveState(); renderAll(); showToast("Viaje restaurado");
+  window.__lrRenameWheel = (id) => { const item = state.wheels.find(x => x.id === id); const n = prompt("Nombre:", item.name); if (n && n.trim()) { item.name = n.trim(); save(); renderAll(); } };
+  window.__lrDelWheel = (id) => { if (!confirm("¿Borrar rueda?")) return; state.wheels = state.wheels.filter(x => x.id !== id); if (state.activeId === id) state.activeId = state.wheels[0].id; save(); renderAll(); };
+
+  document.getElementById("addMemberBtn").onclick = () => {
+    const inp = document.getElementById("newMemberInput"); const name = inp.value.trim(); const w = wheel();
+    if (!name || w.members.includes(name)) return;
+    w.members.push(name); todayGroup.add(name); inp.value = ""; save(); renderAll();
   };
 
-  document.getElementById("emptyTrashBtn").addEventListener("click", () => {
-    const w = getWheel();
-    if (!w.trash || !w.trash.length || !confirm("¿Vaciar definitivamente la papelera?")) return;
-    w.trash = []; saveState(); renderTrash(); showToast("Papelera vacía");
-  });
+  document.getElementById("settleBtn").onclick = () => {
+    const w = wheel(); w.trips.forEach(t => { t.settled = true; t.updatedAt = Date.now(); }); save(); renderAll(); toast("Liquidado");
+  };
 
-  document.getElementById("exportJsonBtn").addEventListener("click", () => {
-    const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url; a.download = `la-rueda-v1-v2-${todayStr}.json`; a.click();
-    URL.revokeObjectURL(url); showToast("Copia JSON descargada");
-  });
+  function renderHistorial() {
+    const w = wheel();
+    const list = document.getElementById("tripList"); list.innerHTML = "";
+    const sorted = w.trips.slice().sort((a, b) => a.date.localeCompare(b.date));
 
-  document.getElementById("importJsonBtn").addEventListener("click", () => document.getElementById("importFileInput").click());
-  document.getElementById("importFileInput").addEventListener("change", (e) => {
-    const file = e.target.files[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = (ev) => {
-      try {
-        const incoming = JSON.parse(ev.target.result);
-        let added = 0;
-        const mergeWheel = (targetWheel, src) => {
-          (src.members || []).forEach(m => { if (!targetWheel.members.includes(m)) targetWheel.members.push(m); });
-          const map = new Map();
-          targetWheel.trips.forEach(t => map.set(t.id, t));
-          (src.trips || []).forEach(t => {
-            if (!map.has(t.id)) { map.set(t.id, t); added++; }
-            else if ((t.updatedAt || 0) > (map.get(t.id).updatedAt || 0)) map.set(t.id, t);
-          });
-          targetWheel.trips = Array.from(map.values());
-        };
-        if (Array.isArray(incoming.wheels)) {
-          incoming.wheels.forEach(srcW => {
-            let existing = state.wheels.find(w => w.id === srcW.id || w.name === srcW.name);
-            if (!existing) {
-              existing = { id: srcW.id || ("wheel-" + Date.now()), name: srcW.name || "Subrueda", members: [], trips: [], trash: [] };
-              state.wheels.push(existing);
-            }
-            mergeWheel(existing, srcW);
-          });
-        } else if (Array.isArray(incoming.trips)) {
-          mergeWheel(getWheel(), incoming);
-        } else throw new Error("Formato inválido");
-        saveState(); renderAll(); showToast(`Fusión lista (${added} viajes nuevos)`);
-      } catch (err) { showToast("Error al leer el JSON"); }
-      e.target.value = "";
-    };
-    reader.readAsText(file);
-  });
-
-  function renderAll() {
-    renderWheelSelector(); renderFormChips(); renderBalance();
-    renderFilters(); renderHistory(); renderWheelsList(); renderMembers(); renderTrash();
+    sorted.forEach((t, idx) => {
+      const pax = (t.riders || []).filter(p => p !== t.driver);
+      const r = document.createElement("div"); r.className = "v1-row" + (t.settled ? " done" : "");
+      r.innerHTML = `
+        <span class="hist-pax">
+          <span class="hist-trip-num">#${idx + 1}</span>
+          <span class="hist-date">${fmtDateEs(t.date)}</span> ·
+          <span class="hist-driver">${t.driver}</span>
+          → ${pax.join(", ")}${t.dest ? " (" + t.dest + ")" : ""}${t.km ? " · " + t.km + " km" : ""}
+          <span class="hist-val">· Val ${fmtVal(Number(t.value) || 1)}</span>
+        </span>
+        <div class="v1-actions">
+          <button class="btn-sm" onclick="window.__lrOpenEdit('${t.id}')">Editar</button>
+          <button class="btn-sm" onclick="window.__lrToggleDone('${t.id}')">${t.settled ? "Reabrir" : "Liquidar"}</button>
+          <button class="btn-sm btn-danger" onclick="window.__lrDelTrip('${t.id}')">Borrar</button>
+        </div>`;
+      list.appendChild(r);
+    });
   }
+
+  window.__lrOpenEdit = (id) => {
+    const w = wheel(); const t = w.trips.find(x => x.id === id); if (!t) return;
+    document.getElementById("editId").value = t.id;
+    document.getElementById("editDate").value = t.date;
+    document.getElementById("editValue").value = String(t.value || 1);
+    const dSel = document.getElementById("editDriver"); dSel.innerHTML = "";
+    w.members.forEach(m => { const o = document.createElement("option"); o.value = m; o.textContent = m; if (m === t.driver) o.selected = true; dSel.appendChild(o); });
+    editRiders = new Set((t.riders || []).filter(p => p !== t.driver));
+    renderEditRiders();
+    document.getElementById("editModal").classList.add("open");
+  };
+  function renderEditRiders() {
+    const w = wheel(); const dr = document.getElementById("editDriver").value; const wrap = document.getElementById("editRidersChips"); wrap.innerHTML = "";
+    w.members.forEach(m => {
+      if (m === dr) return;
+      const b = document.createElement("button"); b.type = "button"; b.className = "chip" + (editRiders.has(m) ? " on" : ""); b.textContent = m;
+      b.onclick = () => { if (editRiders.has(m)) editRiders.delete(m); else editRiders.add(m); renderEditRiders(); };
+      wrap.appendChild(b);
+    });
+  }
+  document.getElementById("editDriver").onchange = () => { editRiders.delete(document.getElementById("editDriver").value); renderEditRiders(); };
+  document.getElementById("cancelEditBtn").onclick = () => document.getElementById("editModal").classList.remove("open");
+  document.getElementById("saveEditBtn").onclick = () => {
+    const w = wheel(); const t = w.trips.find(x => x.id === document.getElementById("editId").value); if (!t) return;
+    const dr = document.getElementById("editDriver").value; const pax = Array.from(editRiders).filter(p => p !== dr);
+    if (!pax.length) return toast("Marca al menos un pasajero");
+    t.date = document.getElementById("editDate").value || t.date;
+    t.value = Number(document.getElementById("editValue").value) || 1;
+    t.driver = dr; t.riders = [dr, ...pax]; t.updatedAt = Date.now();
+    document.getElementById("editModal").classList.remove("open"); save(); renderAll();
+  };
+
+  window.__lrToggleDone = (id) => { const t = wheel().trips.find(x => x.id === id); if (t) { t.settled = !t.settled; t.updatedAt = Date.now(); save(); renderAll(); } };
+  window.__lrDelTrip = (id) => { const w = wheel(); w.trips = w.trips.filter(x => x.id !== id); save(); renderAll(); };
+
+  document.getElementById("waBtn").onclick = () => {
+    const w = wheel(); const { debts } = computeBalances();
+    const lines = [`🚗 *La Rueda · ${w.name}*`, ...(debts.length ? debts.map(d => `- *${d}*`) : ["- Todo liquidado"])];
+    window.open("https://wa.me/?text=" + encodeURIComponent(lines.join("\n")), "_blank");
+  };
+
+  document.getElementById("exportBtn").onclick = () => {
+    const b = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+    const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = "la-rueda.json"; a.click();
+  };
+  document.getElementById("importBtn").onclick = () => document.getElementById("importFile").click();
+  document.getElementById("importFile").onchange = (e) => {
+    const f = e.target.files[0]; if (!f) return;
+    const rd = new FileReader();
+    rd.onload = () => {
+      try {
+        const inc = JSON.parse(rd.result);
+        if (Array.isArray(inc.wheels)) inc.wheels.forEach(sw => {
+          let ex = state.wheels.find(w => w.id === sw.id || w.name === sw.name);
+          if (!ex) { ex = { id: sw.id || "r-" + Date.now(), name: sw.name || "Rueda", members: [], trips: [] }; state.wheels.push(ex); }
+          const map = new Map(ex.trips.map(t => [t.id, t]));
+          (sw.trips || []).forEach(t => { if (!map.has(t.id) || (t.updatedAt || 0) > (map.get(t.id).updatedAt || 0)) map.set(t.id, t); });
+          ex.trips = Array.from(map.values());
+        });
+        save(); renderAll(); toast("JSON fusionado");
+      } catch { toast("JSON no válido"); }
+    };
+    rd.readAsText(f);
+  };
+
+  document.querySelectorAll(".nav-btn").forEach(btn => {
+    btn.onclick = () => {
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+      document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+      btn.classList.add("active");
+      document.getElementById("panel-" + btn.dataset.panel).classList.add("active");
+      renderAll();
+    };
+  });
+
+  function renderAll() { renderHeader(); renderTodayAndForm(); renderSaldos(); renderHistorial(); }
   renderAll();
+})();
 </script>
 </body>
 </html>
