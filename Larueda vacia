@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>La Rueda · JGF</title>
+  <style>
+    :root {
+      --g-dark: #0f5c4c;
+      --g-mid: #1c7c68;
+      --g-soft: #e6f3ee;
+      --g-border: #b8dacd;
+      --bg: #eef2f0;
+      --card: #ffffff;
+      --text: #1b2a26;
+      --muted: #566b64;
+      --danger: #b5332a;
+      --radius: 16px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding-bottom: 84px; }
+
+    .topbar {
+      background: linear-gradient(135deg, var(--g-dark), var(--g-mid));
+      color: #fff;
+      padding: 14px 16px 12px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: 0 4px 14px rgba(15, 92, 76, 0.22);
+    }
+    .topbar-main { max-width: 720px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .jgf-logo-wrapper { width: 48px; height: 48px; flex-shrink: 0; display: grid; place-items: center; }
+    .jgf-logo-wrapper svg { width: 100%; height: 100%; }
+    .brand h1 { font-size: 1.35rem; font-weight: 800; line-height: 1.1; }
+    .brand-sub { font-size: 0.85rem; opacity: 0.92; margin-top: 2px; }
+    .wa-top-btn {
+      background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.45);
+      color: #fff; padding: 8px 14px; border-radius: 12px; font-weight: 700; font-size: 0.9rem; cursor: pointer; white-space: nowrap;
+    }
+    .summary-pill {
+      max-width: 720px; margin: 10px auto 0;
+      background: rgba(0,0,0,0.22); border-radius: 10px;
+      padding: 6px 12px; font-size: 0.84rem; font-weight: 600;
+    }
+    .wheels-strip {
+      max-width: 720px; margin: 8px auto 0;
+      display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px;
+    }
+    .wheels-strip::-webkit-scrollbar { display: none; }
+    .w-pill {
+      border: 1px solid rgba(255,255,255,0.4); background: rgba(255,255,255,0.14); color: #fff;
+      padding: 5px 11px; border-radius: 999px; font-size: 0.8rem; font-weight: 700; cursor: pointer; white-space: nowrap;
+    }
+    .w-pill.active { background: #fff; color: var(--g-dark); border-color: #fff; }
+    .w-pill.add { border-style: dashed; background: transparent; }
+
+    .wrap { max-width: 720px; margin: 14px auto 0; padding: 0 12px; }
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    .card {
+      background: var(--card); border: 1px solid #d7e2dd; border-radius: var(--radius);
+      padding: 18px; margin-bottom: 14px; box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+    }
+    .card h2 { font-size: 1.2rem; color: var(--g-dark); margin-bottom: 4px; }
+    .hint { font-size: 0.9rem; color: var(--muted); margin-bottom: 12px; }
+    .step-title { font-size: 0.98rem; font-weight: 700; margin: 14px 0 8px; color: var(--text); }
+
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip {
+      border: 1.5px solid var(--g-border); background: #f4f9f7; color: var(--g-dark);
+      padding: 9px 14px; border-radius: 12px; font-weight: 700; font-size: 0.92rem; cursor: pointer;
+    }
+    .chip.on { background: var(--g-mid); color: #fff; border-color: var(--g-mid); }
+
+    .suggest-box {
+      margin-top: 12px; background: #dceee6; border: 1px solid #9fd0bc; border-radius: 14px;
+      padding: 14px 16px;
+    }
+    .suggest-tag {
+      display: inline-block; background: var(--g-dark); color: #fff; font-size: 0.72rem;
+      font-weight: 800; letter-spacing: 0.6px; padding: 3px 9px; border-radius: 6px; margin-bottom: 6px;
+    }
+    .suggest-who { font-size: 1.25rem; font-weight: 800; color: #0b3d32; }
+    .suggest-desc { font-size: 0.92rem; color: #245348; margin-top: 2px; }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+    input, select {
+      width: 100%; padding: 10px 12px; border: 1.5px solid #c9d8d2; border-radius: 11px;
+      font-size: 0.95rem; background: #fff; color: var(--text);
+    }
+    label { display: block; font-size: 0.82rem; font-weight: 700; color: var(--muted); margin: 10px 0 4px; }
+    .primary-btn {
+      width: 100%; margin-top: 16px; padding: 14px; border: none; border-radius: 13px;
+      background: linear-gradient(135deg, var(--g-dark), var(--g-mid)); color: #fff;
+      font-size: 1rem; font-weight: 800; cursor: pointer;
+    }
+
+    .debt-list { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+    .debt-pill {
+      background: #fff7ed; border: 1px solid #f5cba7; color: #7c2d12;
+      border-radius: 12px; padding: 11px 14px; font-weight: 800; font-size: 0.98rem;
+    }
+    .debt-pill.ok { background: #e6f3ee; border-color: #9fd0bc; color: #0f5c4c; }
+
+    .bal-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; }
+    .bal-item { background: var(--g-soft); border: 1px solid var(--g-border); border-radius: 12px; padding: 12px; }
+
+    .v1-row {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+      padding: 10px 6px; border-bottom: 1px solid #e3ece8; font-size: 0.92rem;
+    }
+    .v1-row:last-child { border-bottom: none; }
+    .v1-row.done { opacity: 0.55; text-decoration: line-through; }
+    .v1-row.done .v1-actions { text-decoration: none; }
+    .v1-actions { display: flex; gap: 6px; }
+
+    .hist-pax { font-size: 0.92rem; color: var(--text); }
+    .hist-trip-num { font-size: 0.72rem; color: var(--muted); opacity: 0.85; margin-right: 4px; }
+    .hist-date { font-weight: 700; color: var(--muted); font-size: 0.88rem; }
+    .hist-driver { font-weight: 800; font-size: 1.08rem; color: var(--g-dark); }
+    .hist-val { font-size: 0.68rem; color: var(--muted); opacity: 0.8; margin-left: 5px; }
+
+    .row-flex { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .btn-sm { padding: 5px 9px; border-radius: 8px; border: 1px solid var(--g-border); background: var(--g-soft); color: var(--g-dark); font-weight: 700; font-size: 0.78rem; cursor: pointer; }
+    .btn-danger { background: #fdecea; border-color: #f3c4bf; color: var(--danger); }
+
+    .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.45); display: none; align-items: center; justify-content: center; padding: 14px; z-index: 120; }
+    .modal-bg.open { display: flex; }
+    .modal-box { background: #fff; width: 100%; max-width: 440px; border-radius: 16px; padding: 18px; }
+
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; background: #fff;
+      border-top: 1px solid #d4dfda; display: grid; grid-template-columns: repeat(3, 1fr);
+      padding: 8px 6px; z-index: 60;
+    }
+    .nav-btn {
+      border: none; background: transparent; color: var(--muted); font-weight: 700; font-size: 0.82rem;
+      display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: pointer; padding: 4px;
+    }
+    .nav-btn.active { color: var(--g-dark); }
+
+    #toast {
+      position: fixed; bottom: 76px; left: 50%; transform: translateX(-50%);
+      background: var(--g-dark); color: #fff; padding: 9px 16px; border-radius: 999px;
+      font-size: 0.85rem; font-weight: 700; opacity: 0; pointer-events: none; transition: opacity 0.2s; z-index: 140;
+    }
+    #toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-main">
+    <div class="brand">
+      <div class="jgf-logo-wrapper" aria-label="JGF">
+        <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="50" cy="50" r="46" fill="#0f5c4c"/>
+          <circle cx="50" cy="50" r="42" stroke="#ffffff" stroke-width="3" stroke-dasharray="14 4"/>
+          <circle cx="50" cy="50" r="35" fill="#136b59" stroke="#ffffff" stroke-width="1.5"/>
+          <text x="50" y="58" text-anchor="middle" fill="#ffffff" font-family="system-ui, -apple-system, sans-serif" font-weight="900" font-size="25" letter-spacing="0.5">JGF</text>
+        </svg>
+      </div>
+      <div>
+        <h1>La Rueda</h1>
+        <div class="brand-sub" id="headerMeta">3 compañeros · Cálculo bilateral</div>
+      </div>
+    </div>
+    <button class="wa-top-btn" id="waBtn">💬 WhatsApp</button>
+  </div>
+  <div class="summary-pill" id="summaryPill">0 trayectos (0 pendientes) · Pepe, Mara, Ana</div>
+  <div class="wheels-strip" id="wheelsStrip"></div>
+</header>
+
+<main class="wrap">
+  <section id="panel-registrar" class="panel active">
+    <div class="card">
+      <h2>¿A quién le toca conducir hoy?</h2>
+      <p class="hint">Marca quiénes vais hoy y calcula al instante según vuestros saldos directos.</p>
+      <div class="chips" id="todayChips"></div>
+      <div class="suggest-box">
+        <div class="suggest-tag">SUGERENCIA PARA HOY</div>
+        <div class="suggest-who" id="suggestWho">Le toca a Pepe</div>
+        <div class="suggest-desc" id="suggestDesc">Calculando saldo pendiente...</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Apuntar viaje realizado</h2>
+      <p class="hint">Registra el trayecto de hoy o de cualquier día anterior.</p>
+
+      <div class="step-title">1. Fecha del viaje</div>
+      <div class="chips" id="dateChips"></div>
+      <div class="grid-2">
+        <input type="date" id="tripDate" />
+        <input type="text" id="tripDest" placeholder="Destino (opcional)" />
+      </div>
+
+      <div class="step-title">2. Tipo de trayecto y km</div>
+      <div class="chips">
+        <button type="button" class="chip on" id="modeRound">↻ Ida y vuelta (1)</button>
+        <button type="button" class="chip" id="modeOneWay">→ Solo un tramo (0,5)</button>
+      </div>
+      <div class="grid-2">
+        <input type="number" id="tripKm" min="0" step="1" placeholder="Kilómetros (km)" />
+        <input type="text" id="tripNote" placeholder="Nota (opcional)" />
+      </div>
+
+      <div class="step-title">3. ¿Quién puso el coche (conductor)?</div>
+      <div class="chips" id="driverChips"></div>
+
+      <div class="step-title">4. ¿Quiénes fueron en el coche? (marca los pasajeros)</div>
+      <div class="chips" id="ridersChips"></div>
+
+      <button class="primary-btn" id="saveTripBtn">🚗 Guardar viaje</button>
+    </div>
+  </section>
+
+  <section id="panel-saldos" class="panel">
+    <div class="card">
+      <div class="row-flex" style="margin-bottom:6px;">
+        <h2>Quién debe a quién</h2>
+        <button class="btn-sm" id="settleBtn">Liquidar pendientes</button>
+      </div>
+      <div class="debt-list" id="debtList"></div>
+    </div>
+
+    <div class="card">
+      <h2>Resumen por persona</h2>
+      <div class="bal-grid" id="balGrid"></div>
+    </div>
+
+    <div class="card">
+      <h2>Ruedas y compañeros</h2>
+      <div id="wheelsManage" style="margin-top:8px;"></div>
+      <div class="grid-2">
+        <input type="text" id="newMemberInput" placeholder="Nuevo compañero..." />
+        <button class="btn-sm" id="addMemberBtn" style="height:40px;">Añadir</button>
+      </div>
+      <div class="row-flex" style="margin-top:12px;">
+        <button class="btn-sm" id="exportBtn">Exportar JSON</button>
+        <button class="btn-sm" id="importBtn">Importar / Fusionar</button>
+        <input type="file" id="importFile" accept=".json,application/json" style="display:none;" />
+      </div>
+    </div>
+  </section>
+
+  <section id="panel-historial" class="panel">
+    <div class="card">
+      <h2>Historial</h2>
+      <div id="tripList" style="margin-top:8px;"></div>
+    </div>
+  </section>
+</main>
+
+<div class="modal-bg" id="editModal">
+  <div class="modal-box">
+    <h2>Editar viaje</h2>
+    <input type="hidden" id="editId" />
+    <div class="grid-2">
+      <div><label>Fecha</label><input type="date" id="editDate" /></div>
+      <div><label>Valor</label><select id="editValue"><option value="1">1</option><option value="0.5">0,5</option></select></div>
+    </div>
+    <label>Conductor</label>
+    <select id="editDriver"></select>
+    <label>Pasajeros</label>
+    <div class="chips" id="editRidersChips"></div>
+    <div class="row-flex" style="margin-top:14px;">
+      <button class="primary-btn" id="saveEditBtn" style="margin-top:0;flex:1;">Guardar</button>
+      <button class="btn-sm" id="cancelEditBtn" style="padding:12px 14px;">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<nav class="bottom-nav">
+  <button class="nav-btn active" data-panel="registrar">🚗<span>Registrar</span></button>
+  <button class="nav-btn" data-panel="saldos">⚖️<span>Saldos</span></button>
+  <button class="nav-btn" data-panel="historial">📋<span>Historial</span></button>
+</nav>
+
+<div id="toast"></div>
+
+<script>
+(function() {
+  const KEY = "la_rueda_jgf_vacio_2026_v1";
+  const HOJA_TRIPS = [];
+
+  function defaultState() {
+    return {
+      activeId: "rueda-1",
+      wheels: [
+        { id: "rueda-1", name: "Rueda 1", members: ["Pepe", "Mara", "Ana"], trips: [] },
+        { id: "rueda-2", name: "Rueda 2", members: ["Pepe", "Mara", "Ana"], trips: [] }
+      ]
+    };
+  }
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.wheels) && parsed.wheels.length) return parsed;
+      }
+    } catch (e) {}
+    return defaultState();
+  }
+
+  let state = loadState();
+
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+  }
+
+  const wheel = () => state.wheels.find(w => w.id === state.activeId) || state.wheels[0];
+  const toast = (m) => { const t = document.getElementById("toast"); t.textContent = m; t.classList.add("show"); setTimeout(() => t.classList.remove("show"), 2000); };
+  const fmtVal = (n) => String(Number(n.toFixed(2))).replace(".", ",");
+  const isoOffset = (d) => { const x = new Date(); x.setDate(x.getDate() - d); return x.toISOString().slice(0, 10); };
+  const fmtDateEs = (iso) => {
+    const p = String(iso || "").split("-");
+    return (p.length === 3) ? `${p[2]}/${p[1]}/${p[0]}` : iso;
+  };
+
+  let todayGroup = new Set();
+  let tripValue = 1;
+  let driver = "";
+  let passengers = new Set();
+  let editRiders = new Set();
+
+  document.getElementById("tripDate").value = isoOffset(0);
+
+  function syncSelectionDefaults() {
+    const w = wheel();
+    todayGroup = new Set(w.members);
+    driver = w.members[0] || "";
+    passengers = new Set();
+  }
+  syncSelectionDefaults();
+
+  function computeBalances() {
+    const w = wheel();
+    const km = {}, pair = {}, owedBy = {}, owedTo = {}, fromMap = {}, toMap = {};
+    w.members.forEach(m => { km[m] = 0; pair[m] = {}; owedBy[m] = 0; owedTo[m] = 0; fromMap[m] = {}; toMap[m] = {}; });
+
+    w.trips.filter(t => !t.settled).forEach(t => {
+      const val = Number(t.value) || 1;
+      const dr = t.driver;
+      km[dr] = (km[dr] || 0) + (Number(t.km) || 0);
+      (t.riders || []).forEach(r => {
+        if (!r || r === dr) return;
+        pair[dr][r] = (pair[dr][r] || 0) + val;
+        pair[r][dr] = (pair[r][dr] || 0) - val;
+      });
+    });
+
+    const debts = [];
+    for (let i = 0; i < w.members.length; i++) {
+      for (let j = i + 1; j < w.members.length; j++) {
+        const a = w.members[i], b = w.members[j];
+        const v = (pair[a] && pair[a][b]) || 0;
+        if (v > 0) {
+          debts.push(`${b} debe ${fmtVal(v)} a ${a}`);
+          owedBy[b] += v; owedTo[a] += v; toMap[b][a] = v; fromMap[a][b] = v;
+        } else if (v < 0) {
+          const absV = Math.abs(v);
+          debts.push(`${a} debe ${fmtVal(absV)} a ${b}`);
+          owedBy[a] += absV; owedTo[b] += absV; toMap[a][b] = absV; fromMap[b][a] = absV;
+        }
+      }
+    }
+    return { km, debts, owedBy, owedTo, fromMap, toMap };
+  }
+
+  function renderHeader() {
+    const w = wheel();
+    const pending = w.trips.filter(t => !t.settled).length;
+    document.getElementById("headerMeta").textContent = `${w.members.length} compañeros · Cálculo bilateral`;
+    document.getElementById("summaryPill").textContent = `${w.trips.length} trayectos (${pending} pendientes) · ${w.members.join(", ")}`;
+    const strip = document.getElementById("wheelsStrip"); strip.innerHTML = "";
+    state.wheels.forEach(item => {
+      const b = document.createElement("button");
+      b.className = "w-pill" + (item.id === w.id ? " active" : "");
+      b.textContent = `🚗 ${item.name}`;
+      b.onclick = () => { state.activeId = item.id; syncSelectionDefaults(); save(); renderAll(); };
+      strip.appendChild(b);
+    });
+    const add = document.createElement("button");
+    add.className = "w-pill add";
+    add.textContent = "🚗 + Rueda";
+    add.onclick = () => {
+      const n = state.wheels.length + 1;
+      const nw = { id: "rueda-" + Date.now(), name: `Rueda ${n}`, members: [...w.members], trips: [] };
+      state.wheels.push(nw); state.activeId = nw.id; syncSelectionDefaults(); save(); renderAll(); toast(`🚗 Rueda ${n} creada`);
+    };
+    strip.appendChild(add);
+  }
+
+  function renderTodayAndForm() {
+    const w = wheel();
+    const { owedBy } = computeBalances();
+
+    const tc = document.getElementById("todayChips"); tc.innerHTML = "";
+    w.members.forEach(m => {
+      const b = document.createElement("button"); b.type = "button";
+      b.className = "chip" + (todayGroup.has(m) ? " on" : "");
+      b.textContent = `${todayGroup.has(m) ? "✓ " : ""}${m}`;
+      b.onclick = () => { if (todayGroup.has(m) && todayGroup.size > 1) todayGroup.delete(m); else todayGroup.add(m); renderTodayAndForm(); };
+      tc.appendChild(b);
+    });
+
+    const pool = w.members.filter(m => todayGroup.has(m));
+    const chosen = pool.slice().sort((a, b) => (owedBy[b] || 0) - (owedBy[a] || 0))[0] || w.members[0];
+    const debt = owedBy[chosen] || 0;
+    document.getElementById("suggestWho").textContent = `Le toca a ${chosen}`;
+    document.getElementById("suggestDesc").textContent = debt > 0
+      ? `Debe ${fmtVal(debt)} viaje(s) en total a los compañeros.`
+      : `Saldo equilibrado; sugerido por turno.`;
+
+    const dc = document.getElementById("dateChips"); dc.innerHTML = "";
+    [["Hoy", 0], ["Ayer", 1], ["Anteayer", 2]].forEach(([label, off]) => {
+      const val = isoOffset(off);
+      const b = document.createElement("button"); b.type = "button";
+      b.className = "chip" + (document.getElementById("tripDate").value === val ? " on" : "");
+      b.textContent = label;
+      b.onclick = () => { document.getElementById("tripDate").value = val; renderTodayAndForm(); };
+      dc.appendChild(b);
+    });
+
+    if (!w.members.includes(driver)) driver = w.members[0] || "";
+    passengers.delete(driver);
+
+    const drc = document.getElementById("driverChips"); drc.innerHTML = "";
+    w.members.forEach(m => {
+      const b = document.createElement("button"); b.type = "button";
+      b.className = "chip" + (driver === m ? " on" : "");
+      b.textContent = `🚗 ${m}`;
+      b.onclick = () => { driver = m; passengers.delete(m); renderTodayAndForm(); };
+      drc.appendChild(b);
+    });
+
+    const rdc = document.getElementById("ridersChips"); rdc.innerHTML = "";
+    w.members.forEach(m => {
+      if (m === driver) return;
+      const on = passengers.has(m);
+      const b = document.createElement("button"); b.type = "button";
+      b.className = "chip" + (on ? " on" : "");
+      b.textContent = `${on ? "✓ " : ""}${m}`;
+      b.onclick = () => { if (passengers.has(m)) passengers.delete(m); else passengers.add(m); renderTodayAndForm(); };
+      rdc.appendChild(b);
+    });
+  }
+
+  document.getElementById("modeRound").onclick = () => { tripValue = 1; document.getElementById("modeRound").classList.add("on"); document.getElementById("modeOneWay").classList.remove("on"); };
+  document.getElementById("modeOneWay").onclick = () => { tripValue = 0.5; document.getElementById("modeOneWay").classList.add("on"); document.getElementById("modeRound").classList.remove("on"); };
+
+  document.getElementById("saveTripBtn").onclick = () => {
+    const w = wheel();
+    const pax = Array.from(passengers).filter(p => p !== driver);
+    if (!driver || !pax.length) return toast("Marca al menos un pasajero");
+    w.trips.unshift({
+      id: "t-" + Date.now(),
+      date: document.getElementById("tripDate").value || isoOffset(0),
+      dest: document.getElementById("tripDest").value.trim(),
+      km: Math.max(0, Number(document.getElementById("tripKm").value) || 0),
+      driver, riders: [driver, ...pax], value: tripValue,
+      note: document.getElementById("tripNote").value.trim(),
+      settled: false, updatedAt: Date.now()
+    });
+    passengers.clear();
+    document.getElementById("tripDest").value = "";
+    document.getElementById("tripKm").value = "";
+    document.getElementById("tripNote").value = "";
+    save(); renderAll(); toast("🚗 Viaje guardado");
+  };
+
+  function renderSaldos() {
+    const w = wheel();
+    const { km, debts, owedBy, owedTo, fromMap, toMap } = computeBalances();
+
+    const dl = document.getElementById("debtList"); dl.innerHTML = "";
+    if (!debts.length) {
+      const ok = document.createElement("div"); ok.className = "debt-pill ok"; ok.textContent = "✓ Todo liquidado"; dl.appendChild(ok);
+    } else {
+      debts.forEach(txt => { const d = document.createElement("div"); d.className = "debt-pill"; d.textContent = `🚗 ${txt}`; dl.appendChild(d); });
+    }
+
+    const g = document.getElementById("balGrid"); g.innerHTML = "";
+    w.members.forEach(m => {
+      const debe = owedBy[m] || 0;
+      const leDeben = owedTo[m] || 0;
+      const toTxt = Object.entries(toMap[m] || {}).map(([who, v]) => `${fmtVal(v)} a ${who}`).join(" + ");
+      const fromTxt = Object.entries(fromMap[m] || {}).map(([who, v]) => `${fmtVal(v)} de ${who}`).join(" + ");
+
+      const d = document.createElement("div"); d.className = "bal-item";
+      d.innerHTML = `
+        <strong>🚗 ${m}</strong>
+        <div style="font-size:0.95rem;font-weight:800;margin:6px 0;">
+          Debe ${fmtVal(debe)}${toTxt ? ` (${toTxt})` : ""} · Le deben ${fmtVal(leDeben)}${fromTxt ? ` (${fromTxt})` : ""}
+        </div>
+        <small>${km[m] || 0} km</small>`;
+      g.appendChild(d);
+    });
+
+    const wm = document.getElementById("wheelsManage"); wm.innerHTML = "";
+    state.wheels.forEach(item => {
+      const r = document.createElement("div"); r.className = "v1-row";
+      r.innerHTML = `<span><strong>🚗 ${item.name}</strong> (${item.trips.length})</span><div class="v1-actions"><button class="btn-sm" onclick="window.__lrRenameWheel('${item.id}')">Renombrar</button>${state.wheels.length > 1 ? `<button class="btn-sm btn-danger" onclick="window.__lrDelWheel('${item.id}')">Borrar</button>` : ""}</div>`;
+      wm.appendChild(r);
+    });
+  }
+
+  window.__lrRenameWheel = (id) => { const item = state.wheels.find(x => x.id === id); const n = prompt("Nombre:", item.name); if (n && n.trim()) { item.name = n.trim(); save(); renderAll(); } };
+  window.__lrDelWheel = (id) => { if (!confirm("¿Borrar rueda?")) return; state.wheels = state.wheels.filter(x => x.id !== id); if (state.activeId === id) state.activeId = state.wheels[0].id; save(); renderAll(); };
+
+  document.getElementById("addMemberBtn").onclick = () => {
+    const inp = document.getElementById("newMemberInput"); const name = inp.value.trim(); const w = wheel();
+    if (!name || w.members.includes(name)) return;
+    w.members.push(name); todayGroup.add(name); inp.value = ""; save(); renderAll();
+  };
+
+  document.getElementById("settleBtn").onclick = () => {
+    const w = wheel(); w.trips.forEach(t => { t.settled = true; t.updatedAt = Date.now(); }); save(); renderAll(); toast("Liquidado");
+  };
+
+  function renderHistorial() {
+    const w = wheel();
+    const list = document.getElementById("tripList"); list.innerHTML = "";
+    const sorted = w.trips.slice().sort((a, b) => a.date.localeCompare(b.date));
+
+    sorted.forEach((t, idx) => {
+      const pax = (t.riders || []).filter(p => p !== t.driver);
+      const r = document.createElement("div"); r.className = "v1-row" + (t.settled ? " done" : "");
+      r.innerHTML = `
+        <span class="hist-pax">
+          <span class="hist-trip-num">#${idx + 1}</span>
+          <span class="hist-date">${fmtDateEs(t.date)}</span> ·
+          <span class="hist-driver">${t.driver}</span>
+          → ${pax.join(", ")}${t.dest ? " (" + t.dest + ")" : ""}${t.km ? " · " + t.km + " km" : ""}
+          <span class="hist-val">· Val ${fmtVal(Number(t.value) || 1)}</span>
+        </span>
+        <div class="v1-actions">
+          <button class="btn-sm" onclick="window.__lrOpenEdit('${t.id}')">Editar</button>
+          <button class="btn-sm" onclick="window.__lrToggleDone('${t.id}')">${t.settled ? "Reabrir" : "Liquidar"}</button>
+          <button class="btn-sm btn-danger" onclick="window.__lrDelTrip('${t.id}')">Borrar</button>
+        </div>`;
+      list.appendChild(r);
+    });
+  }
+
+  window.__lrOpenEdit = (id) => {
+    const w = wheel(); const t = w.trips.find(x => x.id === id); if (!t) return;
+    document.getElementById("editId").value = t.id;
+    document.getElementById("editDate").value = t.date;
+    document.getElementById("editValue").value = String(t.value || 1);
+    const dSel = document.getElementById("editDriver"); dSel.innerHTML = "";
+    w.members.forEach(m => { const o = document.createElement("option"); o.value = m; o.textContent = m; if (m === t.driver) o.selected = true; dSel.appendChild(o); });
+    editRiders = new Set((t.riders || []).filter(p => p !== t.driver));
+    renderEditRiders();
+    document.getElementById("editModal").classList.add("open");
+  };
+  function renderEditRiders() {
+    const w = wheel(); const dr = document.getElementById("editDriver").value; const wrap = document.getElementById("editRidersChips"); wrap.innerHTML = "";
+    w.members.forEach(m => {
+      if (m === dr) return;
+      const b = document.createElement("button"); b.type = "button"; b.className = "chip" + (editRiders.has(m) ? " on" : ""); b.textContent = m;
+      b.onclick = () => { if (editRiders.has(m)) editRiders.delete(m); else editRiders.add(m); renderEditRiders(); };
+      wrap.appendChild(b);
+    });
+  }
+  document.getElementById("editDriver").onchange = () => { editRiders.delete(document.getElementById("editDriver").value); renderEditRiders(); };
+  document.getElementById("cancelEditBtn").onclick = () => document.getElementById("editModal").classList.remove("open");
+  document.getElementById("saveEditBtn").onclick = () => {
+    const w = wheel(); const t = w.trips.find(x => x.id === document.getElementById("editId").value); if (!t) return;
+    const dr = document.getElementById("editDriver").value; const pax = Array.from(editRiders).filter(p => p !== dr);
+    if (!pax.length) return toast("Marca al menos un pasajero");
+    t.date = document.getElementById("editDate").value || t.date;
+    t.value = Number(document.getElementById("editValue").value) || 1;
+    t.driver = dr; t.riders = [dr, ...pax]; t.updatedAt = Date.now();
+    document.getElementById("editModal").classList.remove("open"); save(); renderAll();
+  };
+
+  window.__lrToggleDone = (id) => { const t = wheel().trips.find(x => x.id === id); if (t) { t.settled = !t.settled; t.updatedAt = Date.now(); save(); renderAll(); } };
+  window.__lrDelTrip = (id) => { const w = wheel(); w.trips = w.trips.filter(x => x.id !== id); save(); renderAll(); };
+
+  document.getElementById("waBtn").onclick = () => {
+    const w = wheel(); const { debts } = computeBalances();
+    const lines = [`🚗 *La Rueda · ${w.name}*`, ...(debts.length ? debts.map(d => `- *${d}*`) : ["- Todo liquidado"])];
+    window.open("https://wa.me/?text=" + encodeURIComponent(lines.join("\n")), "_blank");
+  };
+
+  document.getElementById("exportBtn").onclick = () => {
+    const b = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+    const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = "la-rueda.json"; a.click();
+  };
+  document.getElementById("importBtn").onclick = () => document.getElementById("importFile").click();
+  document.getElementById("importFile").onchange = (e) => {
+    const f = e.target.files[0]; if (!f) return;
+    const rd = new FileReader();
+    rd.onload = () => {
+      try {
+        const inc = JSON.parse(rd.result);
+        if (Array.isArray(inc.wheels)) inc.wheels.forEach(sw => {
+          let ex = state.wheels.find(w => w.id === sw.id || w.name === sw.name);
+          if (!ex) { ex = { id: sw.id || "r-" + Date.now(), name: sw.name || "Rueda", members: [], trips: [] }; state.wheels.push(ex); }
+          const map = new Map(ex.trips.map(t => [t.id, t]));
+          (sw.trips || []).forEach(t => { if (!map.has(t.id) || (t.updatedAt || 0) > (map.get(t.id).updatedAt || 0)) map.set(t.id, t); });
+          ex.trips = Array.from(map.values());
+        });
+        save(); renderAll(); toast("JSON fusionado");
+      } catch { toast("JSON no válido"); }
+    };
+    rd.readAsText(f);
+  };
+
+  document.querySelectorAll(".nav-btn").forEach(btn => {
+    btn.onclick = () => {
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+      document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+      btn.classList.add("active");
+      document.getElementById("panel-" + btn.dataset.panel).classList.add("active");
+      renderAll();
+    };
+  });
+
+  function renderAll() { renderHeader(); renderTodayAndForm(); renderSaldos(); renderHistorial(); }
+  renderAll();
+})();
+</script>
+</body>
+</html>
